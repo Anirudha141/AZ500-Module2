@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>02 - VNet Security &amp; Routing | AZ-500 Module 2</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0d1b2a;color:#e0e0e0;line-height:1.7}.nav{position:sticky;top:0;background:rgba(13,27,42,0.95);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.08);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;z-index:100}.nav a{color:#00e676;text-decoration:none;font-size:0.9em;padding:6px 14px;border-radius:8px;transition:background 0.2s}.nav a:hover{background:rgba(0,230,118,0.1)}.nav .title{color:#fff;font-weight:600}.container{max-width:850px;margin:0 auto;padding:30px 20px 60px}h1{font-size:2em;margin-bottom:8px;background:linear-gradient(90deg,#00e676,#00b0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.tagline{color:#8e8ea0;font-size:1.1em;margin-bottom:35px;font-style:italic}h2{color:#00e676;font-size:1.4em;margin:35px 0 15px;padding-bottom:8px;border-bottom:1px solid rgba(0,230,118,0.2)}h3{color:#7ecba1;font-size:1.15em;margin:25px 0 12px}p{margin-bottom:14px;color:#ccc}pre{background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:18px;margin:15px 0;overflow-x:auto;font-family:'Cascadia Code','Fira Code','Consolas',monospace;font-size:0.85em;line-height:1.6;color:#b8d4e3}.analogy{background:rgba(0,230,118,0.06);border-left:4px solid #00e676;border-radius:0 10px 10px 0;padding:18px 20px;margin:18px 0}.analogy-label{color:#00e676;font-weight:bold;font-size:0.85em;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}.exam-tip{background:rgba(255,193,7,0.08);border-left:4px solid #ffc107;border-radius:0 10px 10px 0;padding:15px 20px;margin:18px 0}.exam-tip strong{color:#ffc107}.warning{background:rgba(255,87,87,0.08);border-left:4px solid #ff5757;border-radius:0 10px 10px 0;padding:15px 20px;margin:18px 0}.warning strong{color:#ff5757}table{width:100%;border-collapse:collapse;margin:18px 0;background:rgba(0,0,0,0.2);border-radius:10px;overflow:hidden}th{background:rgba(0,230,118,0.12);color:#00e676;padding:12px 15px;text-align:left;font-size:0.9em;font-weight:600}td{padding:10px 15px;border-bottom:1px solid rgba(255,255,255,0.04);color:#bbb}tr:last-child td{border-bottom:none}.key-takeaways{background:rgba(76,175,80,0.08);border:1px solid rgba(76,175,80,0.2);border-radius:14px;padding:22px;margin:30px 0}.key-takeaways h2{color:#4caf50;border-bottom-color:rgba(76,175,80,0.2);margin-top:0}.key-takeaways ol{padding-left:22px;color:#bbb}.key-takeaways li{margin-bottom:8px}.next-link{display:inline-block;margin-top:20px;padding:12px 28px;background:linear-gradient(135deg,#00e676,#00b0ff);color:#fff;text-decoration:none;border-radius:10px;font-weight:600;transition:transform 0.2s,box-shadow 0.2s}.next-link:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,230,118,0.3)}ul{padding-left:22px;margin-bottom:14px}li{margin-bottom:6px;color:#bbb}strong{color:#e0e0e0}.vs-box{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:18px 0}.vs-box>div{background:rgba(0,0,0,0.25);border-radius:10px;padding:20px;border-top:3px solid #555}@media(max-width:600px){.vs-box{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="nav">
+<a href="01-nsg-asg.html">&larr; Prev</a>
+<span class="title">02 / 10</span>
+<a href="03-vwan-vpn-expressroute.html">Next &rarr;</a>
+</div>
+<div class="container">
+
+<h1>02 - VNet Security &amp; Routing</h1>
+<p class="tagline">Controlling Where Traffic Goes and How It Gets There</p>
+
+<h2>Azure Virtual Network (VNet) Basics</h2>
+<div class="analogy">
+<div class="analogy-label">Quick Recap</div>
+<p style="margin:0">A VNet is your <strong>private network in Azure</strong>. It's an isolated space where your VMs, databases, and apps communicate. Think of it as your own private data center floor in the cloud.</p>
+</div>
+<pre>
+VNet Key Facts:
+- Scoped to a single REGION (e.g., West Europe)
+- Scoped to a single SUBSCRIPTION
+- Has one or more ADDRESS SPACES (e.g., 10.0.0.0/16)
+- Divided into SUBNETS (e.g., 10.0.1.0/24, 10.0.2.0/24)
+- Resources in the SAME VNet can communicate by default
+- Resources in DIFFERENT VNets CANNOT communicate by default
+  (unless you set up peering, VPN, etc.)
+</pre>
+
+<h2>Azure Virtual Network Manager (AVNM)</h2>
+<p>Manage multiple VNets at scale from a single place.</p>
+<pre>
+WHAT IT DOES:
+- Centrally manage VNet topology and connectivity
+- Create NETWORK GROUPS (collections of VNets)
+- Apply CONNECTIVITY configs (hub-spoke, mesh)
+- Apply SECURITY ADMIN RULES (override NSGs!)
+
+TWO KEY FEATURES:
+
+1. CONNECTIVITY CONFIGURATION:
+   - Hub-and-Spoke: Central hub VNet, spokes connect through it
+   - Mesh: All VNets directly connected to each other
+   - Manages VNet peering automatically!
+
+2. SECURITY ADMIN RULES:
+   - Network-wide rules that OVERRIDE NSGs
+   - Applied at the AVNM scope (subscription/management group)
+   - Even if an NSG allows traffic, admin rules can BLOCK it
+   - Use for: org-wide policies (e.g., "block port 22 everywhere")
+</pre>
+
+<div class="warning">
+<strong>CRITICAL:</strong> Security Admin Rules are evaluated BEFORE NSG rules. Admin DENY rules cannot be overridden by NSGs. This is how a central security team enforces org-wide network policies.
+</div>
+
+<pre>
+PROCESSING ORDER:
+
+1. Security Admin Rules (AVNM)     <-- Evaluated FIRST
+2. NSG Rules                       <-- Evaluated SECOND
+
+If Admin Rule says DENY --> DENIED (NSG can't override)
+If Admin Rule says ALLOW --> NSG still gets to evaluate
+If Admin Rule says ALWAYS ALLOW --> Skips NSG entirely!
+</pre>
+
+<h2>User-Defined Routes (UDRs)</h2>
+<div class="analogy">
+<div class="analogy-label">Think of it this way</div>
+<p style="margin:0">Azure has built-in "GPS" for network traffic (system routes). UDRs are like custom detour signs you put up: "Don't go the normal way &mdash; go through the firewall instead."</p>
+</div>
+
+<h3>System Routes (Default - Built-in)</h3>
+<pre>
+Azure automatically creates these routes:
+
+DESTINATION              NEXT HOP
+VNet address space       Virtual Network (direct)
+0.0.0.0/0                Internet (default route)
+10.0.0.0/8               None (drop - RFC 1918)
+172.16.0.0/12            None (drop - RFC 1918)
+192.168.0.0/16           None (drop - RFC 1918)
+
+These work out of the box. No config needed.
+</pre>
+
+<h3>User-Defined Routes (Custom)</h3>
+<pre>
+You create UDRs in a ROUTE TABLE and attach it to a SUBNET.
+
+NEXT HOP TYPES:
++-- Virtual Appliance       (e.g., NVA firewall - specify its IP)
++-- Virtual Network Gateway (VPN/ExpressRoute gateway)
++-- Virtual Network         (stay in the VNet)
++-- Internet                (go to internet directly)
++-- None                    (DROP the traffic / black hole)
+
+COMMON SCENARIO: Force all traffic through a firewall
+
+Route Table: "ForceFirewall"
+  Destination: 0.0.0.0/0
+  Next Hop: Virtual Appliance (10.0.3.4 = firewall IP)
+
+Attach to: WebServers subnet
+
+Result: All outbound traffic from web servers goes through
+        the firewall at 10.0.3.4 before reaching the internet.
+</pre>
+
+<h3>Forced Tunneling</h3>
+<pre>
+FORCED TUNNELING: Route ALL internet-bound traffic back to on-premises
+
+WHY? Some companies require ALL traffic to be inspected by
+     their on-prem firewall before going to the internet.
+
+HOW: Create a UDR with:
+     Destination: 0.0.0.0/0
+     Next Hop: Virtual Network Gateway (VPN/ExpressRoute)
+
+     OR: Use BGP route advertisement from on-prem
+         (advertise 0.0.0.0/0 from your on-prem router)
+
+RESULT: VM --> VPN Gateway --> On-prem firewall --> Internet
+        (Nothing goes directly to internet from Azure)
+</pre>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> UDRs override system routes. The most specific route wins. If you have 0.0.0.0/0 pointing to firewall AND 10.0.2.0/24 pointing to VNet, traffic to 10.0.2.5 uses the /24 route (more specific).
+</div>
+
+<h2>VNet Peering</h2>
+<p>Connect two VNets so resources can communicate <strong>directly</strong> over Microsoft's backbone.</p>
+
+<pre>
+TWO TYPES OF PEERING:
+
+1. REGIONAL PEERING: VNets in the SAME region
+2. GLOBAL PEERING:   VNets in DIFFERENT regions
+
+    VNet-A (West Europe)  <----peering---->  VNet-B (West Europe)    [Regional]
+    VNet-A (West Europe)  <----peering---->  VNet-C (East US)        [Global]
+</pre>
+
+<h3>Key Peering Facts</h3>
+<table>
+<tr><th>Fact</th><th>Detail</th></tr>
+<tr><td>Traffic path</td><td>Microsoft backbone (never public internet)</td></tr>
+<tr><td>Latency</td><td>Same as within a single VNet</td></tr>
+<tr><td>Transitivity</td><td><strong>NOT transitive!</strong> A&harr;B and B&harr;C does NOT mean A&harr;C</td></tr>
+<tr><td>Address overlap</td><td>Peered VNets CANNOT have overlapping address spaces</td></tr>
+<tr><td>Setup</td><td>Must configure on BOTH sides (each VNet adds a peering link)</td></tr>
+<tr><td>Cross-subscription</td><td>Yes, supported</td></tr>
+<tr><td>Cross-tenant</td><td>Yes, supported</td></tr>
+</table>
+
+<div class="warning">
+<strong>NOT TRANSITIVE!</strong> If VNet-A peers with VNet-B, and VNet-B peers with VNet-C, VNet-A CANNOT reach VNet-C unless you also peer A&harr;C directly, or use a hub VNet with gateway transit.
+</div>
+
+<h3>Peering Settings</h3>
+<pre>
+IMPORTANT PEERING OPTIONS:
+
+Allow forwarded traffic:     [Yes/No]
+  If yes: Traffic forwarded by an NVA in the peer VNet is accepted
+
+Allow gateway transit:       [Yes/No]
+  If yes: The peer VNet can use YOUR VPN/ER gateway
+
+Use remote gateway:          [Yes/No]
+  If yes: THIS VNet uses the PEER's VPN/ER gateway
+
+Gateway transit is how you create a HUB-SPOKE:
+  Hub VNet has VPN gateway, allows gateway transit
+  Spoke VNets use remote gateway = true
+  --> Spokes reach on-prem through Hub's gateway!
+</pre>
+
+<h2>VPN Gateway</h2>
+<pre>
+VPN Gateway = Encrypted tunnel between Azure VNet and somewhere else.
+
+TWO TYPES:
+
+1. SITE-TO-SITE (S2S):
+   Azure VNet <---IPsec/IKE---> On-premises network
+   Requires: VPN device on-prem with public IP
+   Use: Permanent connection between office and Azure
+
+2. POINT-TO-SITE (P2S):
+   Azure VNet <---VPN tunnel---> Individual laptop/device
+   Protocols: OpenVPN, IKEv2, SSTP
+   Use: Remote workers connecting to Azure VNet
+   Auth: Certificate, Entra ID, RADIUS
+
+VPN GATEWAY SKUs:
+  VpnGw1  --> 650 Mbps,  max 30  S2S tunnels
+  VpnGw2  --> 1 Gbps,    max 30  S2S tunnels
+  VpnGw3  --> 1.25 Gbps, max 30  S2S tunnels
+  VpnGw4  --> 5 Gbps,    max 100 S2S tunnels
+  VpnGw5  --> 10 Gbps,   max 100 S2S tunnels
+  (AZ suffix = Availability Zone support)
+</pre>
+
+<h3>VPN Authentication for P2S</h3>
+<table>
+<tr><th>Method</th><th>Best For</th></tr>
+<tr><td><strong>Azure certificate</strong></td><td>Simple setups, self-signed or CA certs</td></tr>
+<tr><td><strong>Microsoft Entra ID</strong></td><td>Enterprise users, SSO, Conditional Access</td></tr>
+<tr><td><strong>RADIUS server</strong></td><td>Existing on-prem auth infrastructure</td></tr>
+</table>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> For P2S VPN with Conditional Access and MFA support, use <strong>Microsoft Entra ID authentication</strong> with <strong>OpenVPN</strong> protocol. SSTP and IKEv2 do NOT support Entra ID auth.
+</div>
+
+<h2>VNet Encryption</h2>
+<pre>
+Azure VNet Encryption:
+- Encrypts traffic between VMs in the SAME VNet
+- Uses DTLS tunnel
+- Also works across PEERED VNets (regional + global)
+- Transparent to applications
+
+LIMITATION: Do NOT enable on VNets with ExpressRoute gateways
+            (it breaks on-prem communication!)
+
+Requirements:
+- VMs must use Accelerated Networking
+- Supported VM sizes only (check docs)
+</pre>
+
+<div class="key-takeaways">
+<h2>Key Takeaways</h2>
+<ol>
+<li>VNets are regional, isolated &mdash; resources in different VNets can't talk by default</li>
+<li><strong>AVNM</strong> manages VNets at scale; Security Admin Rules override NSGs</li>
+<li>Processing order: Admin Rules (AVNM) &rarr; NSG Rules</li>
+<li><strong>UDRs</strong> override system routes &mdash; most specific route wins</li>
+<li>Forced tunneling sends all internet traffic through on-prem firewall</li>
+<li>VNet Peering is <strong>NOT transitive</strong> and can't have overlapping addresses</li>
+<li>Gateway transit enables hub-spoke architecture</li>
+<li>S2S VPN = office-to-Azure | P2S VPN = individual device-to-Azure</li>
+<li>P2S + Entra ID auth = Conditional Access + MFA support (OpenVPN only)</li>
+<li>VNet Encryption = DTLS between VMs, NOT for ExpressRoute VNets</li>
+</ol>
+</div>
+
+<a href="03-vwan-vpn-expressroute.html" class="next-link">Next: Virtual WAN, VPN &amp; ExpressRoute &rarr;</a>
+</div>
+</body>
+</html>

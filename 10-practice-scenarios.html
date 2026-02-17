@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10 - Practice Scenarios | AZ-500 Module 2</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0d1b2a;color:#e0e0e0;line-height:1.7}.nav{position:sticky;top:0;background:rgba(13,27,42,0.95);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.08);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;z-index:100}.nav a{color:#00e676;text-decoration:none;font-size:0.9em;padding:6px 14px;border-radius:8px;transition:background 0.2s}.nav a:hover{background:rgba(0,230,118,0.1)}.nav .title{color:#fff;font-weight:600}.container{max-width:850px;margin:0 auto;padding:30px 20px 60px}h1{font-size:2em;margin-bottom:8px;background:linear-gradient(90deg,#00e676,#00b0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.tagline{color:#8e8ea0;font-size:1.1em;margin-bottom:35px;font-style:italic}h2{color:#00e676;font-size:1.4em;margin:35px 0 15px;padding-bottom:8px;border-bottom:1px solid rgba(0,230,118,0.2)}p{margin-bottom:14px;color:#ccc}.scenario{background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:20px;margin:20px 0}.scenario h3{color:#fff;font-size:1.1em;margin-bottom:10px}.scenario .question{color:#00b0ff;font-weight:600;margin:10px 0}.scenario .options{padding-left:22px;margin:10px 0}.scenario .options li{color:#bbb;margin-bottom:6px;cursor:default}.reveal-btn{background:linear-gradient(135deg,#00e676,#00b0ff);color:#fff;border:none;padding:10px 22px;border-radius:8px;cursor:pointer;font-size:0.9em;font-weight:600;margin-top:10px;transition:transform 0.15s}.reveal-btn:hover{transform:scale(1.03)}.answer{display:none;margin-top:15px;padding:15px;background:rgba(0,230,118,0.06);border-left:4px solid #00e676;border-radius:0 10px 10px 0}.answer strong{color:#00e676}.answer .wrong{color:#ff5757}.next-link{display:inline-block;margin-top:30px;padding:12px 28px;background:linear-gradient(135deg,#00e676,#00b0ff);color:#fff;text-decoration:none;border-radius:10px;font-weight:600;transition:transform 0.2s,box-shadow 0.2s}.next-link:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,230,118,0.3)}ul{padding-left:22px}li{margin-bottom:6px;color:#bbb}strong{color:#e0e0e0}.score-box{background:rgba(255,215,0,0.08);border:2px solid rgba(255,215,0,0.3);border-radius:14px;padding:20px;margin:30px 0;text-align:center}.score-box h3{color:#ffd700;margin-bottom:10px}.score-box p{color:#ddd}
+</style>
+</head>
+<body>
+<div class="nav">
+<a href="09-cheatsheet.html">&larr; Prev</a>
+<span class="title">10 / 11</span>
+<a href="11-gap-filler-supplement.html">Next &rarr;</a>
+</div>
+<div class="container">
+
+<h1>10 - Practice Scenarios</h1>
+<p class="tagline">12 Exam-Style Questions &mdash; Test Yourself Before the Real Thing</p>
+
+<div class="score-box">
+<h3>How to Use This</h3>
+<p>Read each scenario, pick your answer, then click "Reveal Answer" to check. Aim for 10/12 before sitting the exam!</p>
+</div>
+
+<!-- Scenario 1 -->
+<div class="scenario">
+<h3>Scenario 1: On-Premises Access to Azure Storage</h3>
+<p>A company has an on-premises data center connected to Azure via ExpressRoute. They need to access an Azure Storage account from on-premises servers without any traffic going over the public internet.</p>
+<p class="question">Which solution should you recommend?</p>
+<ol class="options">
+<li>A. Service Endpoint for Microsoft.Storage on the VNet subnet</li>
+<li>B. Private Endpoint for the Storage account</li>
+<li>C. Storage firewall IP rules with the on-premises public IP</li>
+<li>D. Azure Firewall with DNAT rule to the Storage account</li>
+</ol>
+<button class="reveal-btn" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">Reveal Answer</button>
+<div class="answer">
+<strong>Answer: B. Private Endpoint</strong><br><br>
+Service Endpoints do NOT support on-premises access &mdash; they only work for resources within the Azure VNet. Private Endpoint gives the Storage account a private IP in the VNet, which on-premises servers can reach via ExpressRoute private peering. Option C uses public IP (traffic goes over internet). Option D is not the right use of DNAT.
+</div>
+</div>
+
+<!-- Scenario 2 -->
+<div class="scenario">
+<h3>Scenario 2: Firewall Requirements</h3>
+<p>A healthcare organization needs to inspect encrypted HTTPS traffic for malware and detect intrusion attempts. They want a managed cloud-native solution.</p>
+<p class="question">Which Azure Firewall SKU should you deploy?</p>
+<ol class="options">
+<li>A. Azure Firewall Basic</li>
+<li>B. Azure Firewall Standard</li>
+<li>C. Azure Firewall Premium</li>
+<li>D. Azure Firewall Standard with WAF integration</li>
+</ol>
+<button class="reveal-btn" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">Reveal Answer</button>
+<div class="answer">
+<strong>Answer: C. Azure Firewall Premium</strong><br><br>
+TLS inspection (decrypt and inspect HTTPS) and IDPS (intrusion detection) are <strong>Premium-only</strong> features. Standard can filter by FQDN but cannot decrypt and inspect the content. Basic has very limited features. There is no "WAF integration" with Azure Firewall &mdash; WAF runs on Application Gateway or Front Door.
+</div>
+</div>
+
+<!-- Scenario 3 -->
+<div class="scenario">
+<h3>Scenario 3: NSG vs UDR Behavior</h3>
+<p>A VM in subnet A (10.0.1.0/24) needs to reach a VM in subnet B (10.0.2.0/24). The subnet A route table has a UDR: destination 10.0.2.0/24, next hop = Virtual Appliance (10.0.3.4). The NSG on subnet A has an outbound rule allowing all traffic to 10.0.2.0/24.</p>
+<p class="question">What happens when the VM in subnet A sends traffic to 10.0.2.5?</p>
+<ol class="options">
+<li>A. Traffic goes directly to 10.0.2.5 (NSG allows it)</li>
+<li>B. Traffic is routed to 10.0.3.4 first (UDR route), then to 10.0.2.5</li>
+<li>C. Traffic is blocked because UDR and NSG conflict</li>
+<li>D. Traffic is dropped because there's no return route</li>
+</ol>
+<button class="reveal-btn" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">Reveal Answer</button>
+<div class="answer">
+<strong>Answer: B. Traffic is routed to 10.0.3.4 first</strong><br><br>
+NSGs and UDRs serve different purposes. NSG decides if traffic is ALLOWED (yes/no). UDR decides WHERE traffic GOES (routing). They don't conflict &mdash; NSG allows the packet, then UDR routes it through the virtual appliance at 10.0.3.4. NSG = access control. UDR = routing. Both are applied independently.
+</div>
+</div>
+
+<!-- Scenario 4 -->
+<div class="scenario">
+<h3>Scenario 4: Private Endpoint Connectivity Issue</h3>
+<p>A developer configured a Private Endpoint for Azure SQL Database. The Private Endpoint has IP 10.0.2.20 in the VNet. However, when the application tries to connect to mydb.database.windows.net, it's timing out.</p>
+<p class="question">What is the most likely cause?</p>
+<ol class="options">
+<li>A. The NSG on the subnet is blocking SQL traffic on port 1433</li>
+<li>B. The Private DNS Zone is not configured or not linked to the VNet</li>
+<li>C. The Azure SQL firewall is blocking the Private Endpoint IP</li>
+<li>D. Private Endpoints don't support Azure SQL Database</li>
+</ol>
+<button class="reveal-btn" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">Reveal Answer</button>
+<div class="answer">
+<strong>Answer: B. Private DNS Zone not configured</strong><br><br>
+The #1 issue with Private Endpoints is DNS. Without a Private DNS Zone (privatelink.database.windows.net) linked to the VNet, the FQDN still resolves to the PUBLIC IP, bypassing the Private Endpoint entirely. The app tries to reach the public IP, which may be blocked or inaccessible from the VNet. Solution: Create Private DNS Zone and link it to the VNet.
+</div>
+</div>
+
+<!-- Scenario 5 -->
+<div class="scenario">
+<h3>Scenario 5: Global Web Application Protection</h3>
+<p>A company runs a web application deployed in East US and West Europe. They need global load balancing with automatic failover, WAF protection against OWASP attacks, and the ability to keep their backend App Services private (no public endpoints).</p>
+<p class="question">Which combination of services should you use?</p>
+<ol class="options">
+<li>A. Azure Traffic Manager + Application Gateway with WAF in each region</li>
+<li>B. Azure Front Door Premium with Private Link origins + WAF policy</li>
+<li>C. Azure Load Balancer + NSGs in each region</li>
+<li>D. Azure Front Door Standard + Service Endpoints on the backends</li>
+</ol>
+<button class="reveal-btn" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">Reveal Answer</button>
+<div class="answer">
+<strong>Answer: B. Azure Front Door Premium with Private Link origins + WAF policy</strong><br><br>
+Front Door Premium provides: global load balancing, automatic failover, managed WAF rules (OWASP), AND Private Link to origins (backends can be completely private). Option A works but doesn't eliminate public endpoints on backends. Option C is L4 only, no WAF. Option D Standard doesn't support Private Link origins or managed WAF rules.
+</div>
+</div>
+
+<!-- Scenario 6 -->
+<div class="scenario">
+<h3>Scenario 6: ExpressRoute Encryption</h3>
+<p>A financial services company uses ExpressRoute for Azure connectivity. The compliance team requires all traffic between on-premises and Azure to be encrypted. They need high throughput (10+ Gbps).</p>
+<p class="question">Which encryption method should you recommend?</p>
+<ol class="options">
+<li>A. S2S VPN Gateway over ExpressRoute private peering</li>
+<li>B. MACsec with ExpressRoute Direct</li>
+<li>C. Azure VNet Encryption</li>
+<li>D. Application-level TLS only</li>
+</ol>
+<button class="reveal-btn" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">Reveal Answer</button>
+<div class="answer">
+<strong>Answer: B. MACsec with ExpressRoute Direct</strong><br><br>
+VPN over ExpressRoute is limited to ~1 Gbps per tunnel &mdash; too slow for 10+ Gbps requirement. MACsec encrypts at Layer 2 at line rate (10/100 Gbps) but requires ExpressRoute Direct (dedicated ports). VNet Encryption only encrypts VM-to-VM within VNets, not on-prem traffic. Application-level TLS doesn't cover all traffic types.
+</div>
+</div>
+
+<!-- Scenario 7 -->
+<div class="scenario">
+<h3>Scenario 7: Central Network Policy</h3>
+<p>A security admin needs to ensure that SSH (port 22) is blocked across ALL VNets in the organization, even if individual team NSGs allow it. They manage 50+ VNets across 10 subscriptions.</p>
+<p class="question">What should they use?</p>
+<ol class="options">
+<li>A. Azure Policy to audit NSG rules</li>
+<li>B. Azure Firewall in every VNet</li>
+<li>C. Azure Virtual Network Manager with Security Admin Rules</li>
+<li>D. Modify all NSGs manually to deny port 22</li>
+</ol>
+<button class="reveal-btn" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">Reveal Answer</button>
+<div class="answer">
+<strong>Answer: C. AVNM Security Admin Rules</strong><br><br>
+Security Admin Rules are evaluated BEFORE NSGs and cannot be overridden by them. An admin DENY rule for port 22 will block SSH everywhere, regardless of what individual team NSGs say. Azure Policy can audit/flag but can't actively block traffic. Azure Firewall in every VNet is expensive overkill. Manually editing 50+ NSGs is impractical and teams could re-add allow rules.
+</div>
+</div>
+
+<!-- Scenario 8 -->
+<div class="scenario">
+<h3>Scenario 8: VNet Peering Transitivity</h3>
+<p>VNet-A is peered with VNet-B. VNet-B is peered with VNet-C. A VM in VNet-A tries to communicate with a VM in VNet-C.</p>
+<p class="question">What happens?</p>
+<ol class="options">
+<li>A. Traffic flows through VNet-B automatically (transitive routing)</li>
+<li>B. Traffic is blocked because VNet peering is not transitive</li>
+<li>C. Traffic flows if "Allow forwarded traffic" is enabled on all peerings</li>
+<li>D. Traffic flows if VNet-B has a VPN Gateway with gateway transit enabled</li>
+</ol>
+<button class="reveal-btn" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">Reveal Answer</button>
+<div class="answer">
+<strong>Answer: B. Traffic is blocked (peering is NOT transitive)</strong><br><br>
+VNet peering is NOT transitive. A↔B and B↔C does NOT mean A↔C. To connect A to C, you must either: (1) peer A↔C directly, (2) use a hub NVA/firewall in VNet-B with UDRs, or (3) use Virtual WAN (which provides transitive routing automatically). Option C's "allow forwarded traffic" helps when an NVA forwards traffic but doesn't create automatic transitivity. Option D's gateway transit is for sharing a VPN gateway, not for VNet-to-VNet transit.
+</div>
+</div>
+
+<!-- Scenario 9 -->
+<div class="scenario">
+<h3>Scenario 9: App Service Architecture</h3>
+<p>A web application on App Service needs to: (1) Accept traffic only from the corporate network via a private IP, (2) Connect to an Azure SQL Database using a private connection, (3) NOT be accessible from the public internet.</p>
+<p class="question">Which combination of features do you need? (Select the best answer)</p>
+<ol class="options">
+<li>A. App Service Access Restrictions + SQL Firewall VNet rules</li>
+<li>B. App Service Private Endpoint (inbound) + VNet Integration (outbound) + SQL Private Endpoint</li>
+<li>C. App Service Environment (ASE) + SQL firewall with office IP</li>
+<li>D. App Service VNet Integration + SQL Service Endpoint</li>
+</ol>
+<button class="reveal-btn" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">Reveal Answer</button>
+<div class="answer">
+<strong>Answer: B. Private Endpoint (inbound) + VNet Integration (outbound) + SQL Private Endpoint</strong><br><br>
+This is the "gold standard" architecture: Private Endpoint gives the App Service a private IP for inbound access (corporate network reaches it via VPN/ER). VNet Integration allows outbound traffic to flow through the VNet. SQL Private Endpoint gives the database a private IP. No public internet exposure for either service! Option A still uses public endpoints. Option C works but ASE is more expensive and complex than needed. Option D doesn't provide inbound private access.
+</div>
+</div>
+
+<!-- Scenario 10 -->
+<div class="scenario">
+<h3>Scenario 10: DDoS + Web Attack Protection</h3>
+<p>A public-facing e-commerce website is experiencing both volumetric DDoS attacks (SYN floods) and application-layer attacks (SQL injection attempts via HTTP).</p>
+<p class="question">Which combination of services protects against BOTH types?</p>
+<ol class="options">
+<li>A. Azure DDoS Protection only (it protects all layers)</li>
+<li>B. WAF on Application Gateway only (it includes DDoS protection)</li>
+<li>C. Azure DDoS Protection (L3/L4) + WAF (L7)</li>
+<li>D. NSGs with deny rules for malicious IPs</li>
+</ol>
+<button class="reveal-btn" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">Reveal Answer</button>
+<div class="answer">
+<strong>Answer: C. DDoS Protection (L3/L4) + WAF (L7)</strong><br><br>
+DDoS Protection handles volumetric/protocol attacks (L3/L4 like SYN floods) but does NOT protect against application-layer attacks like SQL injection. WAF protects against OWASP application-layer attacks (SQLi, XSS) but isn't designed for large-scale volumetric attacks. You need BOTH for complete protection. NSGs can't handle the scale of DDoS attacks.
+</div>
+</div>
+
+<!-- Scenario 11 -->
+<div class="scenario">
+<h3>Scenario 11: Network Diagnostics</h3>
+<p>A VM administrator reports that a VM in subnet A cannot reach a web server on port 443 in subnet B. You need to quickly determine if an NSG rule is blocking the traffic.</p>
+<p class="question">Which Network Watcher tool should you use FIRST?</p>
+<ol class="options">
+<li>A. Packet Capture</li>
+<li>B. Connection Monitor</li>
+<li>C. IP Flow Verify</li>
+<li>D. Traffic Analytics</li>
+</ol>
+<button class="reveal-btn" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">Reveal Answer</button>
+<div class="answer">
+<strong>Answer: C. IP Flow Verify</strong><br><br>
+IP Flow Verify is the fastest way to check if NSG rules are blocking specific traffic. You provide the VM, direction, protocol, source/destination IP and port, and it instantly tells you "Allowed" or "Denied" plus which NSG rule made the decision. Packet Capture is too heavy for a quick check. Connection Monitor is for ongoing monitoring. Traffic Analytics is for trends, not real-time diagnosis.
+</div>
+</div>
+
+<!-- Scenario 12 -->
+<div class="scenario">
+<h3>Scenario 12: Secure Admin Access</h3>
+<p>Your company policy requires that VMs must NOT have public IP addresses. Administrators need RDP access to Windows VMs for management tasks. The solution must work through a web browser without installing client software.</p>
+<p class="question">What should you implement?</p>
+<ol class="options">
+<li>A. P2S VPN with certificate authentication</li>
+<li>B. Azure Bastion</li>
+<li>C. Just-In-Time VM access</li>
+<li>D. Azure Firewall DNAT rule for RDP</li>
+</ol>
+<button class="reveal-btn" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">Reveal Answer</button>
+<div class="answer">
+<strong>Answer: B. Azure Bastion</strong><br><br>
+Azure Bastion provides browser-based RDP/SSH to VMs without public IPs, directly through the Azure portal over HTTPS (443). No client software needed. P2S VPN requires VPN client software. JIT VM access opens ports but still needs a public IP or direct network path + RDP client. DNAT rule would require a public IP on the firewall and an RDP client.
+</div>
+</div>
+
+<div class="score-box">
+<h3>How Did You Do?</h3>
+<p>
+<strong>12/12:</strong> You're ready! Go crush the exam!<br>
+<strong>10-11/12:</strong> Almost there &mdash; review the topics you missed.<br>
+<strong>8-9/12:</strong> Good foundation, review the cheatsheet (09) again.<br>
+<strong>Below 8:</strong> Go through files 01-08 once more. You've got this!
+</p>
+</div>
+
+<a href="index.html" class="next-link">Back to Module 2 Home &rarr;</a>
+</div>
+</body>
+</html>

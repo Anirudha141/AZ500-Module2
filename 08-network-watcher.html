@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>08 - Network Watcher & Monitoring | AZ-500 Module 2</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0d1b2a;color:#e0e0e0;line-height:1.7}.nav{position:sticky;top:0;background:rgba(13,27,42,0.95);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.08);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;z-index:100}.nav a{color:#00e676;text-decoration:none;font-size:0.9em;padding:6px 14px;border-radius:8px;transition:background 0.2s}.nav a:hover{background:rgba(0,230,118,0.1)}.nav .title{color:#fff;font-weight:600}.container{max-width:850px;margin:0 auto;padding:30px 20px 60px}h1{font-size:2em;margin-bottom:8px;background:linear-gradient(90deg,#00e676,#00b0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.tagline{color:#8e8ea0;font-size:1.1em;margin-bottom:35px;font-style:italic}h2{color:#00e676;font-size:1.4em;margin:35px 0 15px;padding-bottom:8px;border-bottom:1px solid rgba(0,230,118,0.2)}h3{color:#7ecba1;font-size:1.15em;margin:25px 0 12px}p{margin-bottom:14px;color:#ccc}pre{background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:18px;margin:15px 0;overflow-x:auto;font-family:'Cascadia Code','Fira Code','Consolas',monospace;font-size:0.85em;line-height:1.6;color:#b8d4e3}.exam-tip{background:rgba(255,193,7,0.08);border-left:4px solid #ffc107;border-radius:0 10px 10px 0;padding:15px 20px;margin:18px 0}.exam-tip strong{color:#ffc107}.warning{background:rgba(255,87,87,0.08);border-left:4px solid #ff5757;border-radius:0 10px 10px 0;padding:15px 20px;margin:18px 0}.warning strong{color:#ff5757}table{width:100%;border-collapse:collapse;margin:18px 0;background:rgba(0,0,0,0.2);border-radius:10px;overflow:hidden}th{background:rgba(0,230,118,0.12);color:#00e676;padding:12px 15px;text-align:left;font-size:0.9em;font-weight:600}td{padding:10px 15px;border-bottom:1px solid rgba(255,255,255,0.04);color:#bbb}tr:last-child td{border-bottom:none}.key-takeaways{background:rgba(76,175,80,0.08);border:1px solid rgba(76,175,80,0.2);border-radius:14px;padding:22px;margin:30px 0}.key-takeaways h2{color:#4caf50;border-bottom-color:rgba(76,175,80,0.2);margin-top:0}.key-takeaways ol{padding-left:22px;color:#bbb}.key-takeaways li{margin-bottom:8px}.next-link{display:inline-block;margin-top:20px;padding:12px 28px;background:linear-gradient(135deg,#00e676,#00b0ff);color:#fff;text-decoration:none;border-radius:10px;font-weight:600;transition:transform 0.2s,box-shadow 0.2s}.next-link:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,230,118,0.3)}ul{padding-left:22px;margin-bottom:14px}li{margin-bottom:6px;color:#bbb}strong{color:#e0e0e0}
+</style>
+</head>
+<body>
+<div class="nav">
+<a href="07-public-access.html">&larr; Prev</a>
+<span class="title">08 / 10</span>
+<a href="09-cheatsheet.html">Next &rarr;</a>
+</div>
+<div class="container">
+
+<h1>08 - Network Watcher &amp; Monitoring</h1>
+<p class="tagline">See Everything, Diagnose Anything, Prove Compliance</p>
+
+<h2>What is Network Watcher?</h2>
+<pre>
+Network Watcher = Azure's built-in network monitoring &amp; diagnostic toolkit.
+
+It's automatically enabled per region when you have a VNet.
+Located under: Azure Portal --> Network Watcher
+
+THREE CATEGORIES OF TOOLS:
+
+1. MONITORING TOOLS:
+   - Topology
+   - Connection Monitor
+
+2. DIAGNOSTIC TOOLS:
+   - IP Flow Verify
+   - NSG Diagnostics
+   - Next Hop
+   - Connection Troubleshoot
+   - Packet Capture
+   - VPN Troubleshoot
+
+3. TRAFFIC TOOLS:
+   - NSG Flow Logs
+   - Traffic Analytics
+</pre>
+
+<h2>Monitoring Tools</h2>
+
+<h3>Topology</h3>
+<pre>
+WHAT: Visual diagram of your network resources and their connections.
+
+SHOWS:
+  - VNets, Subnets, NICs, VMs, NSGs, Public IPs
+  - Load Balancers, Application Gateways
+  - How everything is connected
+
+USE FOR: Understanding your network layout visually.
+         Great for documentation and troubleshooting.
+</pre>
+
+<h3>Connection Monitor</h3>
+<pre>
+WHAT: Continuous monitoring of network connectivity between resources.
+
+MONITORS:
+  - VM to VM
+  - VM to endpoint (IP/FQDN/URL)
+  - VM to Azure service
+  - On-prem to Azure (with Log Analytics agent)
+
+CHECKS:
+  - Reachability (can A reach B?)
+  - Latency (how long does it take?)
+  - Topology changes (did the path change?)
+
+USE FOR: Proactive monitoring and alerting on connectivity issues.
+         "Alert me if my web servers can't reach the database."
+
+AGENTS NEEDED:
+  - Azure VMs: Network Watcher extension (auto-installed)
+  - On-prem: Azure Monitor Agent / Log Analytics agent
+</pre>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> Connection Monitor replaced the older "Network Performance Monitor" and "Connection Monitor (classic)." If the question asks for continuous connectivity monitoring between Azure and on-prem &rarr; <strong>Connection Monitor</strong>.
+</div>
+
+<h2>Diagnostic Tools</h2>
+
+<h3>IP Flow Verify</h3>
+<pre>
+WHAT: Tests if a specific packet would be ALLOWED or DENIED by NSGs.
+
+INPUT:
+  - VM
+  - Direction (inbound/outbound)
+  - Protocol (TCP/UDP)
+  - Local IP + Port
+  - Remote IP + Port
+
+OUTPUT:
+  "Access Allowed" or "Access Denied"
+  + Which NSG rule caused the decision!
+
+USE FOR: "Why can't my VM connect to port 443?"
+         IP Flow Verify tells you EXACTLY which NSG rule is blocking.
+
+LIMITATION: Only checks NSGs. Does NOT check:
+  - Azure Firewall rules
+  - UDRs (routing issues)
+  - Application-level firewalls
+</pre>
+
+<h3>NSG Diagnostics</h3>
+<pre>
+WHAT: More detailed version of IP Flow Verify.
+      Shows ALL NSG rules that apply to a traffic flow.
+
+OUTPUT:
+  - Lists every NSG rule evaluated (in order!)
+  - Shows which rules matched
+  - Shows the final ALLOW or DENY decision
+  - Works for both NIC-level and Subnet-level NSGs
+
+USE FOR: When IP Flow Verify says "denied" and you want to see
+         the full rule evaluation chain to understand WHY.
+</pre>
+
+<h3>Next Hop</h3>
+<pre>
+WHAT: Shows you where traffic from a VM will be routed next.
+
+INPUT:
+  - Source VM
+  - Destination IP
+
+OUTPUT:
+  - Next hop type: Internet, VirtualAppliance, VirtualNetwork,
+                   VNetPeering, VirtualNetworkGateway, None
+  - Next hop IP address
+  - Route table that contains the route
+
+USE FOR: "Why is my VM's traffic going through the firewall?"
+         "Why can't my VM reach the internet?"
+         Next Hop shows you the EFFECTIVE route.
+</pre>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> <strong>IP Flow Verify</strong> = "Is traffic allowed/denied by NSG?" | <strong>Next Hop</strong> = "Where is traffic being routed?" | <strong>Connection Troubleshoot</strong> = "Can I reach this endpoint end-to-end?"
+</div>
+
+<h3>Connection Troubleshoot</h3>
+<pre>
+WHAT: Tests end-to-end connectivity from a VM to a destination.
+
+INPUT:
+  - Source VM
+  - Destination (IP, FQDN, or URI)
+  - Destination port
+
+OUTPUT:
+  - Reachable: Yes/No
+  - Latency in ms
+  - Number of hops
+  - Each hop along the path (like traceroute)
+  - Issues found at each hop
+
+USE FOR: One-time connectivity test.
+         "Can my VM reach mydb.database.windows.net on port 1433?"
+         Shows the full path and where it breaks.
+
+DIFFERENCE FROM CONNECTION MONITOR:
+  Connection Troubleshoot = one-time test (snapshot)
+  Connection Monitor = continuous monitoring (ongoing)
+</pre>
+
+<h3>Packet Capture</h3>
+<pre>
+WHAT: Captures network packets on a VM's NIC for analysis.
+
+HOW:
+  1. Network Watcher installs an extension on the VM
+  2. You configure: max duration, max bytes, filters (protocol/port/IP)
+  3. Capture starts - packets saved to:
+     - Storage account (for long captures)
+     - VM's local disk
+     - Both
+  4. Download the .cap/.pcap file
+  5. Analyze with Wireshark or similar tool
+
+USE FOR:
+  - Deep troubleshooting of network issues
+  - Detecting suspicious traffic patterns
+  - Verifying traffic is encrypted
+  - Forensic analysis after a security incident
+
+FILTERS:
+  - Protocol: TCP, UDP
+  - Source/Destination IP
+  - Source/Destination Port
+  - Max packet size, max capture duration
+</pre>
+
+<h3>VPN Troubleshoot</h3>
+<pre>
+WHAT: Diagnoses issues with VPN Gateway and connections.
+
+CHECKS:
+  - Gateway health
+  - Connection state
+  - Tunnel errors
+  - Certificate issues
+  - IKE logs
+  - Packet drops
+
+OUTPUT: Detailed diagnostic log stored in a Storage Account.
+
+USE FOR: "My S2S VPN connection keeps dropping."
+         VPN Troubleshoot identifies the specific issue.
+</pre>
+
+<h2>Traffic Tools</h2>
+
+<h3>NSG Flow Logs</h3>
+<pre>
+WHAT: Logs ALL traffic that goes through an NSG (allowed + denied).
+
+THIS IS THE MOST IMPORTANT MONITORING TOOL FOR THE EXAM!
+
+VERSION 2 (current):
+  Logs per FLOW:
+  - Timestamp
+  - Source IP + Port
+  - Destination IP + Port
+  - Protocol
+  - Direction (Inbound/Outbound)
+  - Action (Allow/Deny)
+  - Traffic state (Begin/Continue/End)
+  - Bytes sent/received
+  - Packets sent/received
+
+WHERE LOGS GO:
+  - Storage Account (required)
+  - Log Analytics (optional, for querying with KQL)
+  - Event Hub (optional, for 3rd party SIEM)
+
+RETENTION:
+  - 1-365 days in Storage Account
+  - Configure per flow log
+
+WHAT YOU CAN DO WITH FLOW LOGS:
+  - Audit all network traffic
+  - Detect unusual traffic patterns
+  - Identify blocked traffic
+  - Feed into Traffic Analytics for insights
+  - Compliance reporting
+</pre>
+
+<div class="warning">
+<strong>CRITICAL:</strong> NSG Flow Logs require a <strong>Storage Account</strong> in the same region as the NSG. The storage account must be in the same subscription. You also need the <strong>Microsoft.Insights</strong> resource provider registered.
+</div>
+
+<h3>VNet Flow Logs (newer!)</h3>
+<pre>
+VNet Flow Logs = NEWER version, logs at the VNet level (not NSG level).
+
+ADVANTAGES OVER NSG FLOW LOGS:
+  - Logs ALL traffic in a VNet (not just NSG-filtered traffic)
+  - Captures traffic even if no NSG is applied
+  - Simpler: one flow log per VNet instead of one per NSG
+  - Captures encrypted traffic metadata (VNet encryption)
+  - Includes Virtual Network Manager traffic
+
+WHEN TO USE WHICH:
+  - NSG Flow Logs: Fine-grained per-NSG logging
+  - VNet Flow Logs: Comprehensive VNet-wide logging (recommended)
+
+NOTE: Both go to Storage Account and can feed Traffic Analytics.
+</pre>
+
+<h3>Traffic Analytics</h3>
+<pre>
+WHAT: Processes NSG/VNet flow logs and creates visual analytics.
+
+REQUIRES:
+  - NSG or VNet flow logs enabled
+  - Log Analytics workspace
+  - Network Watcher
+
+PROVIDES:
+  - Traffic flow dashboard
+  - Top talkers (busiest VMs)
+  - Geo-location of traffic sources
+  - Open ports and protocols in use
+  - Malicious traffic identification
+  - Application ports map
+  - Blocked traffic trends
+  - Cross-region traffic flows
+
+USE FOR: Security posture assessment.
+  "Which VMs are communicating with foreign IPs?"
+  "What ports are open and receiving traffic?"
+  "Where is most of our traffic going?"
+
+PROCESSING INTERVAL:
+  - Every 10 minutes (default) or every 1 hour
+  - 10-minute = more real-time but more cost
+</pre>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> If the question asks "analyze network traffic patterns," "identify top talkers," or "visualize traffic flows" &rarr; <strong>Traffic Analytics</strong>. It requires NSG/VNet Flow Logs + Log Analytics workspace.
+</div>
+
+<h2>Microsoft Defender for Cloud - Network Recommendations</h2>
+<pre>
+Defender for Cloud provides network security recommendations:
+
+COMMON RECOMMENDATIONS:
+  - "Restrict access to management ports (RDP/SSH)"
+  - "Internet-facing VMs should have NSGs"
+  - "Subnets should have NSGs"
+  - "DDoS Protection should be enabled"
+  - "IP forwarding on VMs should be disabled"
+  - "Web applications should be accessible via HTTPS only"
+  - "Storage accounts should restrict network access"
+
+JUST-IN-TIME (JIT) VM ACCESS:
+  - Locks down management ports (RDP 3389, SSH 22)
+  - Ports are CLOSED by default via NSG rules
+  - When admin needs access: request via Defender for Cloud
+  - JIT opens the port for the requesting IP only
+  - Auto-closes after configured time (max 24 hours)
+
+  This is a Defender for Servers Plan 2 feature.
+</pre>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> "Minimize exposure of management ports" or "open RDP only when needed" &rarr; <strong>Just-In-Time (JIT) VM access</strong> from Defender for Cloud.
+</div>
+
+<h2>Network Security Logging Summary</h2>
+<table>
+<tr><th>What to Log</th><th>Tool</th><th>Where Logs Go</th></tr>
+<tr><td>NSG allow/deny decisions</td><td>NSG Flow Logs</td><td>Storage + Log Analytics</td></tr>
+<tr><td>All VNet traffic</td><td>VNet Flow Logs</td><td>Storage + Log Analytics</td></tr>
+<tr><td>Traffic patterns &amp; analytics</td><td>Traffic Analytics</td><td>Log Analytics</td></tr>
+<tr><td>Azure Firewall logs</td><td>Diagnostic Settings</td><td>Log Analytics / Storage / Event Hub</td></tr>
+<tr><td>App Gateway access logs</td><td>Diagnostic Settings</td><td>Log Analytics / Storage / Event Hub</td></tr>
+<tr><td>WAF logs</td><td>Diagnostic Settings</td><td>Log Analytics / Storage / Event Hub</td></tr>
+<tr><td>DDoS attack logs</td><td>Diagnostic Settings</td><td>Log Analytics / Storage / Event Hub</td></tr>
+<tr><td>Packet-level analysis</td><td>Packet Capture</td><td>Storage / VM disk</td></tr>
+</table>
+
+<div class="key-takeaways">
+<h2>Key Takeaways</h2>
+<ol>
+<li><strong>Network Watcher</strong> = monitoring, diagnostics, and traffic tools for Azure networking</li>
+<li><strong>IP Flow Verify</strong> = "Is this packet allowed by NSG?" (quick yes/no + which rule)</li>
+<li><strong>Next Hop</strong> = "Where does this traffic go?" (routing diagnosis)</li>
+<li><strong>Connection Troubleshoot</strong> = end-to-end connectivity test (one-time)</li>
+<li><strong>Connection Monitor</strong> = continuous connectivity monitoring (ongoing)</li>
+<li><strong>Packet Capture</strong> = deep packet inspection, saves to .pcap for Wireshark</li>
+<li><strong>NSG Flow Logs</strong> = log all traffic through an NSG (Storage Account required, same region)</li>
+<li><strong>VNet Flow Logs</strong> = newer, logs all VNet traffic (recommended over NSG Flow Logs)</li>
+<li><strong>Traffic Analytics</strong> = visual dashboard from flow logs (needs Log Analytics workspace)</li>
+<li><strong>JIT VM Access</strong> = lock down RDP/SSH, open on-demand for specific IP and time</li>
+</ol>
+</div>
+
+<a href="09-cheatsheet.html" class="next-link">Next: Quick Revision Cheatsheet &rarr;</a>
+</div>
+</body>
+</html>

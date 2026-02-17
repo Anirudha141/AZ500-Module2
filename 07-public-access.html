@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>07 - Public Access & Web Protection | AZ-500 Module 2</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0d1b2a;color:#e0e0e0;line-height:1.7}.nav{position:sticky;top:0;background:rgba(13,27,42,0.95);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.08);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;z-index:100}.nav a{color:#00e676;text-decoration:none;font-size:0.9em;padding:6px 14px;border-radius:8px;transition:background 0.2s}.nav a:hover{background:rgba(0,230,118,0.1)}.nav .title{color:#fff;font-weight:600}.container{max-width:850px;margin:0 auto;padding:30px 20px 60px}h1{font-size:2em;margin-bottom:8px;background:linear-gradient(90deg,#00e676,#00b0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.tagline{color:#8e8ea0;font-size:1.1em;margin-bottom:35px;font-style:italic}h2{color:#00e676;font-size:1.4em;margin:35px 0 15px;padding-bottom:8px;border-bottom:1px solid rgba(0,230,118,0.2)}h3{color:#7ecba1;font-size:1.15em;margin:25px 0 12px}p{margin-bottom:14px;color:#ccc}pre{background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:18px;margin:15px 0;overflow-x:auto;font-family:'Cascadia Code','Fira Code','Consolas',monospace;font-size:0.85em;line-height:1.6;color:#b8d4e3}.exam-tip{background:rgba(255,193,7,0.08);border-left:4px solid #ffc107;border-radius:0 10px 10px 0;padding:15px 20px;margin:18px 0}.exam-tip strong{color:#ffc107}.warning{background:rgba(255,87,87,0.08);border-left:4px solid #ff5757;border-radius:0 10px 10px 0;padding:15px 20px;margin:18px 0}.warning strong{color:#ff5757}table{width:100%;border-collapse:collapse;margin:18px 0;background:rgba(0,0,0,0.2);border-radius:10px;overflow:hidden}th{background:rgba(0,230,118,0.12);color:#00e676;padding:12px 15px;text-align:left;font-size:0.9em;font-weight:600}td{padding:10px 15px;border-bottom:1px solid rgba(255,255,255,0.04);color:#bbb}tr:last-child td{border-bottom:none}.key-takeaways{background:rgba(76,175,80,0.08);border:1px solid rgba(76,175,80,0.2);border-radius:14px;padding:22px;margin:30px 0}.key-takeaways h2{color:#4caf50;border-bottom-color:rgba(76,175,80,0.2);margin-top:0}.key-takeaways ol{padding-left:22px;color:#bbb}.key-takeaways li{margin-bottom:8px}.next-link{display:inline-block;margin-top:20px;padding:12px 28px;background:linear-gradient(135deg,#00e676,#00b0ff);color:#fff;text-decoration:none;border-radius:10px;font-weight:600;transition:transform 0.2s,box-shadow 0.2s}.next-link:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,230,118,0.3)}ul{padding-left:22px;margin-bottom:14px}li{margin-bottom:6px;color:#bbb}strong{color:#e0e0e0}.golden{background:rgba(255,215,0,0.08);border:2px solid rgba(255,215,0,0.3);border-radius:14px;padding:20px;margin:20px 0;text-align:center}.golden h3{color:#ffd700;margin-bottom:10px}.golden p{color:#ddd;font-size:1.05em}.vs-box{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:18px 0}.vs-box>div{background:rgba(0,0,0,0.25);border-radius:10px;padding:20px;border-top:3px solid #555}@media(max-width:600px){.vs-box{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="nav">
+<a href="06-app-sql-network.html">&larr; Prev</a>
+<span class="title">07 / 10</span>
+<a href="08-network-watcher.html">Next &rarr;</a>
+</div>
+<div class="container">
+
+<h1>07 - Public Access &amp; Web Protection</h1>
+<p class="tagline">Application Gateway, Front Door, WAF, DDoS &mdash; The Shield Wall</p>
+
+<h2>The Big Picture: Why You Need Web Protection</h2>
+<pre>
+Your web apps face threats from the PUBLIC internet:
+
+  Attackers --> [SQL injection, XSS, DDoS, bot attacks] --> Your Web App
+
+You need layers of protection:
+
+  Layer 1: DDoS Protection         (volumetric attack defense)
+  Layer 2: WAF (Web App Firewall)  (L7 attack defense - SQLi, XSS)
+  Layer 3: App Gateway / Front Door (load balancing + SSL + routing)
+  Layer 4: NSG / Firewall          (network-level filtering)
+  Layer 5: App-level security      (auth, input validation)
+
+This topic covers Layers 1-3.
+</pre>
+
+<h2>Azure Application Gateway</h2>
+<pre>
+Application Gateway = REGIONAL Layer 7 (HTTP/HTTPS) load balancer
+
+KEY FEATURES:
+  - URL-based routing (/images/* --> image servers, /api/* --> API servers)
+  - Multi-site hosting (app1.com --> pool1, app2.com --> pool2)
+  - SSL/TLS termination (decrypt at gateway, forward plaintext to backend)
+  - SSL/TLS end-to-end (re-encrypt traffic to backend)
+  - Session affinity (cookie-based)
+  - WebSocket and HTTP/2 support
+  - Autoscaling (v2 SKU)
+  - Zone redundancy (v2 SKU)
+  - WAF integration (WAF_v2 SKU)
+
+ARCHITECTURE:
+  Internet --> [Application Gateway] --> Backend Pool
+                  |                         |
+              Frontend IP              VMs / VMSS / App Service
+              + Listener               IPs / FQDNs
+              + Rules
+              + Health Probes
+</pre>
+
+<h3>Application Gateway Components</h3>
+<pre>
+1. FRONTEND IP:
+   - Public IP, Private IP, or both
+   - Receives incoming traffic
+
+2. LISTENER:
+   - Checks for incoming connections
+   - Basic listener: single site (one domain)
+   - Multi-site listener: routes based on host header
+
+3. ROUTING RULE:
+   - Connects a listener to a backend pool
+   - Basic rule: all requests to one pool
+   - Path-based rule: URL path determines the pool
+
+4. BACKEND POOL:
+   - Where traffic is sent
+   - Can contain: VMs, VMSS, App Services, IP addresses, FQDNs
+
+5. HTTP SETTINGS:
+   - Port, protocol, cookie affinity, timeout
+   - Custom health probe
+   - Backend authentication (trusted root cert for HTTPS backends)
+
+6. HEALTH PROBE:
+   - Checks if backends are healthy
+   - Default: every 30 seconds
+   - Custom: your URL, interval, threshold
+</pre>
+
+<h3>Application Gateway SKUs</h3>
+<table>
+<tr><th>Feature</th><th>v1 (Standard/WAF)</th><th>v2 (Standard_v2/WAF_v2)</th></tr>
+<tr><td>Autoscaling</td><td>No (fixed instances)</td><td style="color:#4caf50"><strong>Yes</strong></td></tr>
+<tr><td>Zone redundancy</td><td>No</td><td style="color:#4caf50"><strong>Yes</strong></td></tr>
+<tr><td>Static VIP</td><td>No (VIP can change)</td><td style="color:#4caf50"><strong>Yes</strong></td></tr>
+<tr><td>Private-only frontend</td><td>No</td><td style="color:#4caf50"><strong>Yes</strong></td></tr>
+<tr><td>Header rewrite</td><td>No</td><td style="color:#4caf50"><strong>Yes</strong></td></tr>
+<tr><td>AKS Ingress Controller</td><td>No</td><td style="color:#4caf50"><strong>Yes</strong></td></tr>
+<tr><td>Deployment</td><td>Deprecated (migrate!)</td><td><strong>Current</strong></td></tr>
+</table>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> Always use <strong>v2 SKU</strong> for Application Gateway. V1 is deprecated. If the question mentions autoscaling, zone redundancy, or static VIP &rarr; v2.
+</div>
+
+<h2>Web Application Firewall (WAF)</h2>
+<pre>
+WAF = Protects web apps against common web exploits (OWASP Top 10)
+
+WAF IS NOT a standalone product. It runs ON:
+  1. Application Gateway (WAF_v2 SKU)   -- REGIONAL
+  2. Azure Front Door (Premium SKU)     -- GLOBAL
+  3. Azure CDN (from Microsoft)         -- GLOBAL
+
+WHAT IT PROTECTS AGAINST:
+  - SQL injection (SQLi)
+  - Cross-site scripting (XSS)
+  - Command injection
+  - HTTP request smuggling
+  - Remote file inclusion
+  - Protocol violations
+  - Bots and crawlers
+  - And many more (OWASP CRS rules)
+</pre>
+
+<h3>WAF Modes</h3>
+<pre>
+DETECTION MODE:
+  - Logs all threats
+  - Does NOT block anything
+  - Use for: testing, before going to production
+
+PREVENTION MODE:
+  - Blocks detected attacks
+  - Logs the blocked requests
+  - Use for: production
+
+BEST PRACTICE:
+  1. Deploy in Detection mode first
+  2. Review logs for false positives
+  3. Create exclusions for false positives
+  4. Switch to Prevention mode
+</pre>
+
+<h3>WAF Policy</h3>
+<pre>
+WAF POLICY = Container for WAF rules and settings
+
+CONTAINS:
+  1. MANAGED RULES (CRS - Core Rule Set):
+     - Pre-built rules from Microsoft (based on OWASP)
+     - CRS 3.2 is the latest default
+     - You can enable/disable specific rule groups
+     - You can create exclusions (e.g., "don't check this header")
+
+  2. CUSTOM RULES:
+     - Your own rules (evaluated BEFORE managed rules!)
+     - Match conditions: IP, geo-location, request size, string match
+     - Actions: Allow, Block, Log, Rate limit
+     - Priority: lower number = higher priority
+     - Up to 100 custom rules
+
+  3. BOT PROTECTION (Premium tiers):
+     - Good bots (search engines): Allow
+     - Bad bots (scrapers, attackers): Block
+     - Unknown bots: Challenge or log
+
+POLICY ASSOCIATION:
+  - WAF Policy can be associated per-site on App Gateway
+  - Different listeners can have different WAF policies!
+</pre>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> WAF <strong>custom rules are evaluated BEFORE managed rules</strong>. If you want to allow traffic that a managed rule would block (false positive), create a custom ALLOW rule with higher priority.
+</div>
+
+<h2>Azure Front Door</h2>
+<pre>
+Front Door = GLOBAL Layer 7 load balancer + CDN + WAF
+
+KEY DIFFERENCE FROM APPLICATION GATEWAY:
+  App Gateway = REGIONAL (one region)
+  Front Door  = GLOBAL (worldwide, Microsoft's edge network)
+
+WHAT FRONT DOOR DOES:
+  - Global HTTP/HTTPS load balancing
+  - URL-based routing
+  - SSL termination at the EDGE (closest to user)
+  - Session affinity
+  - WAF at the edge
+  - Caching (CDN-like)
+  - URL redirect and rewrite
+  - Health probes and automatic failover
+
+HOW IT WORKS:
+  User in Asia --> Front Door Edge (Asia) --> Backend (US or EU)
+  User in EU   --> Front Door Edge (EU)   --> Backend (US or EU)
+
+  Front Door picks the FASTEST healthy backend (split TCP, anycast).
+</pre>
+
+<h3>Front Door Tiers</h3>
+<table>
+<tr><th>Feature</th><th>Standard</th><th>Premium</th></tr>
+<tr><td>Global load balancing</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>SSL termination</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Custom domains</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Caching</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Compression</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>WAF</td><td>Custom rules only</td><td style="color:#00e676"><strong>Custom + Managed rules + Bot protection</strong></td></tr>
+<tr><td>Private Link to origin</td><td>No</td><td style="color:#00e676"><strong>Yes</strong></td></tr>
+<tr><td>Best for</td><td>CDN + basic security</td><td>Full WAF + private origins</td></tr>
+</table>
+
+<div class="golden">
+<h3>EXAM GOLDEN RULE</h3>
+<p>Question mentions "global load balancing" or "multi-region failover" &rarr; <strong>Azure Front Door</strong><br>
+Question mentions "regional load balancing" with WAF &rarr; <strong>Application Gateway with WAF</strong></p>
+</div>
+
+<h3>Front Door + Private Link (Premium)</h3>
+<pre>
+POWERFUL COMBO: Front Door Premium can connect to backends via Private Link!
+
+  Internet --> Front Door Edge --> [Private Link] --> App Service (no public IP!)
+
+This means:
+  - Your backend (App Service, Storage, etc.) has NO public endpoint
+  - Front Door connects to it privately
+  - Attackers can't bypass Front Door to hit the backend directly
+
+SETUP:
+  1. Front Door Premium
+  2. Enable Private Link origin
+  3. Backend approves the private endpoint connection
+  4. Disable public access on the backend
+
+This is the ULTIMATE architecture for public-facing web apps!
+</pre>
+
+<h2>Application Gateway vs Front Door</h2>
+<table>
+<tr><th>Feature</th><th>Application Gateway</th><th>Front Door</th></tr>
+<tr><td><strong>Scope</strong></td><td>Regional</td><td><strong>Global</strong></td></tr>
+<tr><td><strong>Layer</strong></td><td>L7</td><td>L7</td></tr>
+<tr><td>WAF</td><td>Yes (WAF_v2)</td><td>Yes (Premium)</td></tr>
+<tr><td>SSL offload</td><td>Yes</td><td>Yes (at edge)</td></tr>
+<tr><td>URL routing</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Multi-region</td><td style="color:#ff5757">No (single region)</td><td style="color:#4caf50"><strong>Yes (global)</strong></td></tr>
+<tr><td>Caching/CDN</td><td>No</td><td style="color:#4caf50"><strong>Yes</strong></td></tr>
+<tr><td>Private Link backend</td><td>No</td><td style="color:#4caf50"><strong>Yes (Premium)</strong></td></tr>
+<tr><td>Backend types</td><td>VMs, VMSS, App Service, IPs</td><td>Any public endpoint or Private Link</td></tr>
+<tr><td>Best for</td><td>Regional apps, internal LB</td><td>Global apps, multi-region HA</td></tr>
+</table>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> You can use BOTH together! Front Door (global) --> Application Gateway (regional WAF) --> Backend. This gives you global load balancing + regional WAF inspection.
+</div>
+
+<h2>Azure DDoS Protection</h2>
+<pre>
+DDoS = Distributed Denial of Service attacks that flood your network.
+
+TWO TIERS:
+
+1. DDoS NETWORK PROTECTION (formerly Standard):
+   - Enabled per VNet
+   - Always-on traffic monitoring
+   - Automatic attack mitigation
+   - Adaptive tuning (learns your traffic patterns)
+   - Attack analytics and metrics
+   - Rapid Response team access (DDoS experts)
+   - Cost protection (credits for scale-out during attack)
+   - WAF integration
+   - Price: ~$2,944/month + data overage
+
+2. DDoS IP PROTECTION:
+   - Enabled per PUBLIC IP
+   - Same core DDoS mitigation
+   - No rapid response team
+   - No cost protection
+   - No WAF discount
+   - Price: ~$199/month per IP
+   - Good for: small deployments with few public IPs
+</pre>
+
+<h3>What DDoS Protection Defends Against</h3>
+<pre>
+VOLUMETRIC ATTACKS (Layer 3/4):
+  - UDP floods, ICMP floods, SYN floods
+  - DNS amplification, NTP amplification
+  - Goal: overwhelm bandwidth
+
+PROTOCOL ATTACKS (Layer 3/4):
+  - SYN flood, Ping of Death, Smurf
+  - Goal: exhaust server/firewall resources
+
+APPLICATION LAYER ATTACKS (Layer 7):
+  - HTTP floods, Slowloris
+  - Goal: overwhelm the web application
+  NOTE: DDoS Protection doesn't fully protect L7!
+        You need WAF for Layer 7 DDoS protection!
+</pre>
+
+<div class="warning">
+<strong>CRITICAL:</strong> Azure DDoS Protection handles L3/L4 attacks. For L7 (application-layer) DDoS attacks like HTTP floods, you need <strong>WAF</strong> with rate limiting rules!
+</div>
+
+<h2>TLS/SSL Best Practices</h2>
+<pre>
+FOR THE EXAM, KNOW THESE TLS BEST PRACTICES:
+
+1. USE TLS 1.2 or TLS 1.3 (minimum)
+   - Disable TLS 1.0 and TLS 1.1 (deprecated, insecure)
+   - App Service: Minimum TLS version setting
+   - Application Gateway: SSL Policy (predefined or custom)
+
+2. SSL POLICY on Application Gateway:
+   Predefined policies:
+   - AppGwSslPolicy20220101   (TLS 1.2+, modern ciphers) [RECOMMENDED]
+   - AppGwSslPolicy20220101S  (TLS 1.2+, stricter)
+   - Custom policy: choose your own min TLS + cipher suites
+
+3. END-TO-END TLS:
+   - Terminate TLS at App Gateway AND re-encrypt to backend
+   - Backend must have a valid certificate
+   - Upload backend's ROOT CA cert to App Gateway for trust
+
+4. MANAGED CERTIFICATES:
+   - App Service: Free managed certificate (auto-renew)
+   - Front Door: Free managed certificate
+   - App Gateway: Upload your own or use Key Vault integration
+
+5. KEY VAULT INTEGRATION:
+   - Store TLS certs in Key Vault
+   - App Gateway references Key Vault (auto-rotation!)
+   - Use Managed Identity for App Gateway to access Key Vault
+</pre>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> If asked about auto-rotating TLS certificates on Application Gateway &rarr; store cert in <strong>Key Vault</strong> and reference it from App Gateway using a Managed Identity.
+</div>
+
+<h2>Azure Bastion</h2>
+<pre>
+Azure Bastion = Secure RDP/SSH access to VMs WITHOUT public IPs!
+
+PROBLEM: To RDP into a VM, you normally need a public IP on the VM.
+         Public IP = attack surface (brute force, exposed RDP port)
+
+SOLUTION: Azure Bastion sits in your VNet and provides browser-based
+          RDP/SSH through the Azure portal (over TLS on port 443).
+
+HOW IT WORKS:
+  Admin --> Azure Portal (HTTPS/443) --> Azure Bastion --> VM (private IP)
+
+  The VM does NOT need a public IP!
+  RDP/SSH never exposed to the internet!
+
+BASTION SKUs:
+  Developer: Free, one VM at a time, basic
+  Basic:     Up to 25 sessions, copy/paste
+  Standard:  Up to 50 sessions, file transfer, native client,
+             shareable links, Kerberos auth, IP-based connect
+
+REQUIREMENTS:
+  - Dedicated subnet named "AzureBastionSubnet"
+  - Minimum subnet size: /26
+  - Public IP for the Bastion resource itself (Standard SKU, static)
+  - NSG rules allowing 443 inbound from Internet
+</pre>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> "Secure admin access to VMs without public IPs" or "browser-based RDP/SSH" &rarr; <strong>Azure Bastion</strong>. Subnet must be named exactly "AzureBastionSubnet" and minimum /26.
+</div>
+
+<div class="key-takeaways">
+<h2>Key Takeaways</h2>
+<ol>
+<li><strong>Application Gateway</strong> = regional L7 load balancer with WAF capability</li>
+<li><strong>Front Door</strong> = global L7 load balancer + CDN + WAF at the edge</li>
+<li>Front Door Premium can connect to backends via <strong>Private Link</strong> (no public endpoint needed)</li>
+<li>WAF protects against OWASP Top 10 (SQLi, XSS, etc.) - runs on App Gateway, Front Door, or CDN</li>
+<li>WAF modes: <strong>Detection</strong> (log only) &rarr; <strong>Prevention</strong> (block). Always start with Detection.</li>
+<li>Custom rules evaluated BEFORE managed rules in WAF</li>
+<li>DDoS Network Protection: per-VNet, includes rapid response + cost protection ($2,944/mo)</li>
+<li>DDoS IP Protection: per-IP, lighter protection ($199/mo per IP)</li>
+<li>DDoS = L3/L4 protection. <strong>WAF = L7 protection</strong>. You need BOTH!</li>
+<li>Use TLS 1.2+ minimum. Store certs in Key Vault for auto-rotation.</li>
+<li><strong>Azure Bastion</strong> = browser-based RDP/SSH without public IPs on VMs</li>
+</ol>
+</div>
+
+<a href="08-network-watcher.html" class="next-link">Next: Network Watcher &amp; Monitoring &rarr;</a>
+</div>
+</body>
+</html>

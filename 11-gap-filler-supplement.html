@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>11 - Gap Filler Supplement | AZ-500 Module 2</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0d1b2a;color:#e0e0e0;line-height:1.7}.nav{position:sticky;top:0;background:rgba(13,27,42,0.95);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.08);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;z-index:100}.nav a{color:#00e676;text-decoration:none;font-size:0.9em;padding:6px 14px;border-radius:8px;transition:background 0.2s}.nav a:hover{background:rgba(0,230,118,0.1)}.nav .title{color:#fff;font-weight:600}.container{max-width:850px;margin:0 auto;padding:30px 20px 60px}h1{font-size:2em;margin-bottom:8px;background:linear-gradient(90deg,#00e676,#00b0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.tagline{color:#8e8ea0;font-size:1.1em;margin-bottom:35px;font-style:italic}h2{color:#00e676;font-size:1.4em;margin:35px 0 15px;padding-bottom:8px;border-bottom:1px solid rgba(0,230,118,0.2)}h3{color:#7ecba1;font-size:1.15em;margin:25px 0 12px}p{margin-bottom:14px;color:#ccc}pre{background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:18px;margin:15px 0;overflow-x:auto;font-family:'Cascadia Code','Fira Code','Consolas',monospace;font-size:0.85em;line-height:1.6;color:#b8d4e3}.exam-tip{background:rgba(255,193,7,0.08);border-left:4px solid #ffc107;border-radius:0 10px 10px 0;padding:15px 20px;margin:18px 0}.exam-tip strong{color:#ffc107}.warning{background:rgba(255,87,87,0.08);border-left:4px solid #ff5757;border-radius:0 10px 10px 0;padding:15px 20px;margin:18px 0}.warning strong{color:#ff5757}table{width:100%;border-collapse:collapse;margin:18px 0;background:rgba(0,0,0,0.2);border-radius:10px;overflow:hidden}th{background:rgba(0,230,118,0.12);color:#00e676;padding:12px 15px;text-align:left;font-size:0.9em;font-weight:600}td{padding:10px 15px;border-bottom:1px solid rgba(255,255,255,0.04);color:#bbb}tr:last-child td{border-bottom:none}.key-takeaways{background:rgba(76,175,80,0.08);border:1px solid rgba(76,175,80,0.2);border-radius:14px;padding:22px;margin:30px 0}.key-takeaways h2{color:#4caf50;border-bottom-color:rgba(76,175,80,0.2);margin-top:0}.key-takeaways ol{padding-left:22px;color:#bbb}.key-takeaways li{margin-bottom:8px}.next-link{display:inline-block;margin-top:20px;padding:12px 28px;background:linear-gradient(135deg,#00e676,#00b0ff);color:#fff;text-decoration:none;border-radius:10px;font-weight:600;transition:transform 0.2s,box-shadow 0.2s}.next-link:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,230,118,0.3)}ul{padding-left:22px;margin-bottom:14px}li{margin-bottom:6px;color:#bbb}strong{color:#e0e0e0}.golden{background:rgba(255,215,0,0.08);border:2px solid rgba(255,215,0,0.3);border-radius:14px;padding:20px;margin:20px 0;text-align:center}.golden h3{color:#ffd700;margin-bottom:10px}.golden p{color:#ddd;font-size:1.05em}
+</style>
+</head>
+<body>
+<div class="nav">
+<a href="10-practice-scenarios.html">&larr; Prev</a>
+<span class="title">11 / Bonus</span>
+<a href="index.html">Home &rarr;</a>
+</div>
+<div class="container">
+
+<h1>11 - Gap Filler Supplement</h1>
+<p class="tagline">The Sneaky Topics the Exam Loves to Test &mdash; Don't Skip This!</p>
+
+<div class="warning">
+<strong>WHY THIS FILE EXISTS:</strong> The main notes cover ~87% of Module 2. This file plugs the remaining gaps &mdash; the tricky, niche topics that appear as 1-2 questions and can make the difference between pass and fail.
+</div>
+
+<h2>1. PowerShell &amp; CLI Commands for Networking</h2>
+<pre>
+The exam WILL show you commands and ask what they do.
+You don't need to memorize syntax, but recognize what each does.
+
+# ─── NSG Commands ───
+# Create an NSG
+az network nsg create --name MyNSG --resource-group MyRG
+
+# Add a rule to NSG
+az network nsg rule create \
+  --nsg-name MyNSG --name AllowHTTPS \
+  --priority 100 --direction Inbound \
+  --access Allow --protocol Tcp --destination-port-ranges 443
+
+# Associate NSG to subnet
+az network vnet subnet update \
+  --vnet-name MyVNet --name MySubnet \
+  --network-security-group MyNSG
+
+# ─── Private Endpoint Commands ───
+az network private-endpoint create \
+  --name MyPE --resource-group MyRG \
+  --vnet-name MyVNet --subnet MySubnet \
+  --private-connection-resource-id /subscriptions/.../storageAccounts/mystorage \
+  --group-id blob \
+  --connection-name MyConnection
+
+# ─── Private DNS Zone Commands ───
+az network private-dns zone create \
+  --name "privatelink.blob.core.windows.net" --resource-group MyRG
+
+az network private-dns link vnet create \
+  --zone-name "privatelink.blob.core.windows.net" \
+  --resource-group MyRG --virtual-network MyVNet \
+  --name MyDNSLink --registration-enabled false
+
+# ─── Azure Firewall Commands ───
+az network firewall create \
+  --name MyFirewall --resource-group MyRG \
+  --location eastus --sku AZFW_VNet --tier Premium
+
+# Create firewall policy
+az network firewall policy create \
+  --name MyPolicy --resource-group MyRG --sku Premium
+
+# ─── Route Table / UDR Commands ───
+az network route-table create --name MyRouteTable --resource-group MyRG
+
+az network route-table route create \
+  --route-table-name MyRouteTable --resource-group MyRG \
+  --name ForceFirewall \
+  --address-prefix 0.0.0.0/0 \
+  --next-hop-type VirtualAppliance \
+  --next-hop-ip-address 10.0.3.4
+
+# ─── Network Watcher Commands ───
+# IP Flow Verify
+az network watcher test-ip-flow \
+  --vm MyVM --direction Inbound \
+  --protocol Tcp --local 10.0.1.4:443 --remote 203.0.113.5:12345
+
+# Next Hop
+az network watcher show-next-hop \
+  --vm MyVM --source-ip 10.0.1.4 --dest-ip 10.0.2.5
+
+# Packet Capture
+az network watcher packet-capture create \
+  --vm MyVM --name MyCapture \
+  --storage-account MyStorageAccount
+</pre>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> When you see CLI commands, focus on: the <strong>resource type</strong> being created, <strong>key parameters</strong> (like --sku Premium, --next-hop-type), and the <strong>effect</strong> of the command. You don't need exact syntax.
+</div>
+
+<h2>2. Azure DNS Private Resolver</h2>
+<pre>
+WHAT: Enables DNS resolution between on-premises and Azure Private DNS Zones
+      WITHOUT deploying custom DNS servers (VMs running DNS).
+
+THE PROBLEM:
+  On-prem DNS can't resolve Azure Private DNS Zones by default.
+  Without a solution, on-prem can't reach Private Endpoints by name!
+
+OLD SOLUTION: Deploy DNS forwarder VMs in Azure (high maintenance).
+NEW SOLUTION: Azure DNS Private Resolver (managed service!).
+
+COMPONENTS:
+  1. INBOUND ENDPOINT (has a private IP in your VNet):
+     - On-prem DNS forwards queries TO this IP
+     - Resolver resolves from Azure DNS / Private DNS Zones
+     - Use case: On-prem needs to resolve mystorage.blob.core.windows.net
+                 to its Private Endpoint IP
+
+  2. OUTBOUND ENDPOINT:
+     - Azure resources forward queries TO on-prem DNS
+     - Use case: Azure VMs need to resolve on-prem hostnames
+     - Uses DNS FORWARDING RULESETS to control where queries go
+
+  Each endpoint needs its OWN dedicated subnet (minimum /28).
+
+ARCHITECTURE:
+  On-prem DNS --forward--> Inbound Endpoint (10.0.4.4)
+                            --> Azure Private DNS Zone
+                            --> Returns private IP of Private Endpoint
+
+  Azure VM --> Outbound Endpoint --> DNS Forwarding Ruleset
+                                    --> On-prem DNS (for contoso.local)
+</pre>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> If the question mentions "on-premises needs to resolve Private Endpoint DNS names" or "replace DNS forwarder VMs" &rarr; <strong>Azure DNS Private Resolver</strong> with an inbound endpoint.
+</div>
+
+<h2>3. Azure Route Server</h2>
+<pre>
+WHAT: Enables DYNAMIC routing (BGP) between NVAs and Azure VNets.
+
+THE PROBLEM:
+  If you have a Network Virtual Appliance (NVA) like a firewall,
+  you normally need UDRs to route traffic through it.
+  With many subnets/VNets, managing UDRs becomes a nightmare!
+
+SOLUTION: Azure Route Server
+  - NVA peers with Route Server via BGP
+  - NVA advertises routes dynamically
+  - Route Server propagates routes to all VMs in the VNet
+  - NO manual UDR management needed!
+
+KEY FACTS:
+  - Supports BGP peering with NVAs
+  - Enables TRANSIT between ExpressRoute and VPN Gateway
+    (ER-to-VPN transit without manual config!)
+  - High availability (two instances behind the scenes)
+  - Works in hub-spoke topologies
+  - Does NOT process/forward data traffic (control plane only!)
+
+USE CASES:
+  1. NVA with dynamic routing (SD-WAN appliances)
+  2. ExpressRoute and VPN Gateway transit
+  3. Multi-NVA active-active topologies
+</pre>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> If the question mentions "BGP with NVA," "dynamic routing without UDRs," or "transit between ExpressRoute and VPN" &rarr; <strong>Azure Route Server</strong>.
+</div>
+
+<h2>4. Application Gateway - Mutual TLS (mTLS)</h2>
+<pre>
+REGULAR TLS: Client verifies server's certificate.
+MUTUAL TLS:  Server ALSO verifies client's certificate (two-way auth).
+
+APPLICATION GATEWAY mTLS:
+  - Client must present a certificate to connect
+  - App Gateway validates the client cert against a trusted CA
+  - Used for: B2B APIs, zero-trust architectures, IoT devices
+
+SETUP:
+  1. Upload the TRUSTED CLIENT CA certificate to App Gateway
+  2. Create an SSL Profile with client cert verification enabled
+  3. Associate the SSL Profile with a listener
+  4. Only clients with valid certificates can connect
+
+WHAT APP GATEWAY PASSES TO BACKEND:
+  - Client cert details in HTTP headers (X-Forwarded-Client-Cert)
+  - Backend can use these for additional authorization decisions
+</pre>
+
+<h2>5. Application Gateway - Rewrite Rules &amp; Redirect</h2>
+<pre>
+REWRITE RULES (v2 only):
+  - Modify HTTP request/response HEADERS
+  - Modify URL path and query string
+  - Add, remove, or update headers
+
+  Common uses:
+  - Add security headers (X-Frame-Options, HSTS)
+  - Remove server headers (hide backend tech stack)
+  - Modify Location header for backend redirects
+  - Add X-Forwarded-For for client IP tracking
+
+REDIRECT:
+  - HTTP to HTTPS redirect (most common!)
+  - Redirect to external site
+  - Redirect types: Permanent (301), Found (302), Temporary (307)
+
+EXAM EXAMPLE:
+  "Force all HTTP traffic to use HTTPS on App Gateway"
+  --> Create a redirect rule: HTTP listener --> HTTPS listener (301)
+</pre>
+
+<h2>6. Front Door - Rules Engine &amp; Caching</h2>
+<pre>
+RULES ENGINE (now called "Rule Sets" in Front Door Standard/Premium):
+  - Match conditions: URL path, request header, query string,
+    client IP, geo-location, protocol, request method
+  - Actions: URL redirect, URL rewrite, modify headers,
+    route override, cache override
+
+CACHING:
+  - Front Door caches static content at edge POPs
+  - Cache behavior: Honor origin headers, Override, Bypass
+  - Query string caching: ignore, include all, include specific
+  - Cache duration: override origin's Cache-Control headers
+  - Purge cache: specific URL, all, or by wildcard
+
+SECURITY-RELEVANT RULES:
+  - Geo-filtering: block/allow traffic from specific countries
+  - Rate limiting: block IPs exceeding request threshold
+  - IP restriction: allow/block specific IP ranges
+  - These are WAF custom rules, not Rules Engine!
+</pre>
+
+<h2>7. Network Security Perimeter (Preview)</h2>
+<pre>
+WHAT: A new way to define a security boundary for PaaS services.
+
+THE IDEA:
+  Instead of configuring firewall rules on EACH PaaS resource
+  individually (Storage, SQL, Key Vault...), you create a
+  Network Security Perimeter that groups them together.
+
+COMPONENTS:
+  - Perimeter: The security boundary
+  - Profile: Access rules (inbound/outbound)
+  - Resource associations: Which PaaS resources are inside
+  - Access rules: Who can communicate with perimeter members
+
+HOW IT WORKS:
+  Resources INSIDE the perimeter can talk to each other freely.
+  Traffic from OUTSIDE the perimeter is controlled by access rules.
+
+STATUS: Still in PREVIEW, but may appear as a "which solution" question.
+
+THINK OF IT AS: NSG for PaaS services (instead of for VNets/subnets).
+</pre>
+
+<h2>8. Defender for Cloud - Network Security Features</h2>
+<pre>
+Beyond JIT VM Access, Defender for Cloud has these network features:
+
+ADAPTIVE NETWORK HARDENING:
+  - Analyzes actual NSG traffic patterns (via flow logs)
+  - Compares against current NSG rules
+  - RECOMMENDS tighter NSG rules based on real traffic
+  - Example: "Port 8080 is allowed but never used → recommend removing"
+  - You can apply recommendations directly from Defender
+
+NETWORK MAP:
+  - Visual topology of all your network resources
+  - Shows security state (healthy/unhealthy)
+  - Highlights exposed resources (VMs with public IPs, open ports)
+  - Recommendations per resource
+
+EXTERNAL ATTACK SURFACE MANAGEMENT (EASM):
+  - Discovers internet-facing assets you might not know about
+  - Scans for vulnerabilities on your public endpoints
+  - Part of Defender CSPM
+
+KEY DEFENDER NETWORK RECOMMENDATIONS:
+  ✓ "Management ports should be closed on your VMs"
+  ✓ "VMs should be associated with an NSG"
+  ✓ "Subnets should be associated with an NSG"
+  ✓ "Storage accounts should restrict network access"
+  ✓ "IP forwarding on VMs should be disabled"
+  ✓ "Internet-facing VMs should be protected with NSGs"
+  ✓ "Non-internet-facing VMs should be protected with NSGs"
+</pre>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> "Automatically recommend tighter NSG rules based on actual traffic" &rarr; <strong>Adaptive Network Hardening</strong> (requires Defender for Servers).
+</div>
+
+<h2>9. Service Tags - The Important Ones</h2>
+<pre>
+Service Tags = Named groups of IP ranges for Azure services.
+Used in NSGs and Azure Firewall rules instead of hard-coding IPs.
+
+MUST-KNOW SERVICE TAGS:
+  Internet              All public internet IPs
+  VirtualNetwork        VNet address space + peered + on-prem (VPN/ER)
+  AzureLoadBalancer     Azure health probes (168.63.129.16)
+  Storage               Azure Storage IPs (all regions or specific)
+  Storage.WestEurope    Storage IPs in West Europe only
+  Sql                   Azure SQL Database IPs
+  AzureKeyVault         Key Vault IPs
+  AzureActiveDirectory  Entra ID (Azure AD) IPs
+  AzureMonitor          Monitor/Log Analytics IPs
+  GatewayManager        Azure Gateway Manager (VPN/ER gateway management)
+  AzureFrontDoor.Backend  Front Door backend IPs
+  AzureCloud            All Azure public IPs
+  AzureCloud.WestEurope   Azure IPs in West Europe only
+
+CRITICAL UNDERSTANDING:
+  "VirtualNetwork" tag includes MORE than just VNet address space!
+  It includes: VNet ranges + peered VNet ranges + on-prem ranges
+  (via VPN/ER) + service endpoints.
+
+  The default NSG rules use "VirtualNetwork" tag, which is why
+  VMs in the same VNet can talk to each other by default.
+</pre>
+
+<h2>10. Specific Subnet Requirements Cheatsheet</h2>
+<pre>
+Some Azure services REQUIRE specific subnet configurations.
+The exam tests this! Know these cold:
+
+SERVICE                    SUBNET NAME              MIN SIZE   DELEGATION
+─────────────────────────────────────────────────────────────────────────
+Azure Firewall             AzureFirewallSubnet       /26        None
+Azure Firewall Management  AzureFirewallManagementSubnet /26    None
+Azure Bastion              AzureBastionSubnet        /26        None
+VPN Gateway                GatewaySubnet             /27*       None
+Application Gateway        (any name)                /24**      None
+App Service VNet Integ     (any name)                (any)      Microsoft.Web/serverFarms
+SQL Managed Instance       (any name)                /27***     Microsoft.Sql/managedInstances
+DNS Private Resolver In    (any name)                /28        Microsoft.Network/dnsResolvers
+DNS Private Resolver Out   (any name)                /28        Microsoft.Network/dnsResolvers
+Private Endpoint           (any name)                (any)      None
+
+* /27 minimum, /27 recommended for VPN GW
+** /24 recommended for App GW (not strict minimum)
+*** /27 minimum, /26 recommended for SQL MI
+
+KEY RULES:
+- Azure Firewall, Bastion, VPN GW: MUST use the exact subnet NAME
+- App Service, SQL MI, DNS Resolver: MUST use subnet DELEGATION
+- Private Endpoints: No special subnet name or delegation needed
+- NEVER put other resources in a delegated subnet
+</pre>
+
+<div class="warning">
+<strong>CRITICAL:</strong> If the exam says "deployment failed" for Bastion, Firewall, or VPN Gateway &rarr; check the <strong>subnet name</strong> and <strong>minimum size</strong>. These are the #1 reason deployments fail!
+</div>
+
+<h2>11. Network-Related Azure Policies</h2>
+<pre>
+Azure Policy can ENFORCE network security standards.
+Know these built-in policies for the exam:
+
+COMMONLY TESTED POLICIES:
+  "Network interfaces should not have public IPs"
+    --> Prevents VMs from getting public IPs (enforce no public exposure)
+
+  "Subnets should be associated with a Network Security Group"
+    --> Ensures every subnet has an NSG
+
+  "Storage accounts should restrict network access"
+    --> Flags storage accounts open to all networks
+
+  "Azure SQL Database should have private endpoint connections"
+    --> Ensures SQL uses Private Endpoints
+
+  "Key Vault should use a private endpoint"
+    --> Ensures Key Vault has Private Endpoint
+
+  "App Service should use a Private Endpoint"
+    --> Ensures App Service uses Private Endpoint
+
+  "Web Application Firewall should be enabled for Application Gateway"
+    --> Ensures WAF is on
+
+POLICY EFFECTS FOR NETWORKING:
+  Audit:       Flag non-compliant (just report)
+  Deny:        BLOCK non-compliant deployment
+  DeployIfNotExists: Auto-deploy missing resource (e.g., auto-add NSG)
+  Modify:      Auto-fix resource properties
+
+EXAM SCENARIO:
+  "Ensure no one can deploy a VM with a public IP"
+  --> Azure Policy with "Network interfaces should not have public IPs" + Deny effect
+</pre>
+
+<h2>12. Cross-Region and HA Patterns</h2>
+<pre>
+The exam loves asking about HIGH AVAILABILITY network architectures:
+
+PATTERN 1: Multi-Region Web App
+  Azure Front Door (global LB)
+    --> App Gateway + WAF (Region 1)  --> App Service
+    --> App Gateway + WAF (Region 2)  --> App Service
+  Front Door handles failover. Each region has its own WAF.
+
+PATTERN 2: Hub-Spoke with HA Firewall
+  On-prem --> ExpressRoute --> Hub VNet
+  Hub VNet: Azure Firewall (with Availability Zones!)
+  Spoke VNets: connected via peering with gateway transit
+  UDRs force all traffic through the firewall
+
+PATTERN 3: Active-Active VPN
+  On-prem --> Two VPN tunnels --> VPN GW (active-active mode)
+  Both tunnels active simultaneously
+  If one fails, other handles all traffic
+  Requires: VpnGw1 or higher + active-active config
+
+PATTERN 4: ExpressRoute + VPN Failover
+  Primary: ExpressRoute (private, fast)
+  Failover: S2S VPN (encrypted, over internet)
+  Both can coexist on the same VNet
+  If ER goes down, VPN takes over
+
+PATTERN 5: DDoS + WAF + Front Door
+  Internet --> DDoS Protection (L3/L4)
+           --> Front Door Premium (global LB + WAF L7)
+           --> Private Link to backend (no public exposure)
+  This is the ULTIMATE public-facing protection stack.
+</pre>
+
+<h2>13. Quick Troubleshooting Decision Tree</h2>
+<pre>
+"VM can't reach another VM in same VNet"
+  1. Check NSG rules (IP Flow Verify)
+  2. Check if both VMs are in same VNet/subnet
+  3. Check OS-level firewall (Windows Firewall / iptables)
+
+"VM can't reach a VM in a peered VNet"
+  1. Check peering status (Connected on BOTH sides?)
+  2. Check "Allow forwarded traffic" / "Allow gateway transit" settings
+  3. Check NSG rules on both sides
+  4. Check for overlapping address spaces (peering won't work!)
+
+"VM can't reach the internet"
+  1. Check UDRs (is 0.0.0.0/0 pointing to a firewall?)
+  2. Check NSG outbound rules
+  3. Check if forced tunneling is enabled
+  4. Check Azure Firewall rules (if traffic goes through firewall)
+
+"App can't reach Private Endpoint resource"
+  1. CHECK DNS FIRST! (nslookup should return private IP)
+  2. If DNS returns public IP → Private DNS Zone not configured
+  3. Check if Private DNS Zone is linked to the VNet
+  4. Check NSG rules on Private Endpoint subnet
+  5. Check if the PaaS resource has public access disabled
+
+"On-prem can't reach Azure resources"
+  1. Check VPN/ExpressRoute connection status
+  2. Check gateway subnet and GW health
+  3. Check BGP routes (are Azure routes advertised?)
+  4. Check NSG rules in Azure
+  5. Check on-prem firewall rules
+  6. For Private Endpoints: check DNS resolution from on-prem
+     (may need DNS Private Resolver or conditional forwarder)
+</pre>
+
+<div class="key-takeaways">
+<h2>Key Gap Fillers Summary</h2>
+<ol>
+<li><strong>CLI/PowerShell</strong>: Recognize commands by resource type and key parameters</li>
+<li><strong>DNS Private Resolver</strong>: Replace DNS forwarder VMs for hybrid DNS resolution</li>
+<li><strong>Azure Route Server</strong>: BGP peering with NVAs, ER-to-VPN transit</li>
+<li><strong>App Gateway mTLS</strong>: Two-way certificate authentication</li>
+<li><strong>Rewrite rules</strong>: Modify headers, HTTP→HTTPS redirect</li>
+<li><strong>Front Door Rules Engine</strong>: Geo-filtering, rate limiting, URL rewrite</li>
+<li><strong>Network Security Perimeter</strong>: NSG-like boundary for PaaS services (preview)</li>
+<li><strong>Adaptive Network Hardening</strong>: Auto-recommend tighter NSG rules (Defender)</li>
+<li><strong>Service Tags</strong>: "VirtualNetwork" includes peered + on-prem ranges!</li>
+<li><strong>Subnet requirements</strong>: Know exact names (AzureBastionSubnet, GatewaySubnet) and sizes</li>
+<li><strong>Azure Policies</strong>: Enforce network rules (deny public IPs, require NSGs, etc.)</li>
+<li><strong>HA patterns</strong>: Front Door + App GW, active-active VPN, ER + VPN failover</li>
+<li><strong>Troubleshooting</strong>: Private Endpoint not working = DNS issue FIRST</li>
+</ol>
+</div>
+
+<a href="index.html" class="next-link">Back to Module 2 Home &rarr;</a>
+</div>
+</body>
+</html>

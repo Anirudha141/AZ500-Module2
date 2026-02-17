@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AZ-500 Module 2: Secure Networking</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#0a1628,#1a3a5c,#0d2137);min-height:100vh;color:#e0e0e0}
+.container{max-width:900px;margin:0 auto;padding:30px 20px}
+h1{font-size:2.4em;text-align:center;margin-bottom:10px;background:linear-gradient(90deg,#00e676,#00b0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{text-align:center;font-size:1.1em;color:#8e8ea0;margin-bottom:40px}
+.exam-facts{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:25px;margin-bottom:40px}
+.exam-facts h2{color:#00e676;margin-bottom:15px;font-size:1.3em}
+.facts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.fact{background:rgba(255,255,255,0.05);border-radius:10px;padding:15px;text-align:center}
+.fact .label{font-size:0.8em;color:#8e8ea0;text-transform:uppercase;letter-spacing:1px}
+.fact .value{font-size:1.3em;font-weight:bold;color:#fff;margin-top:5px}
+.domains{margin-bottom:40px}
+.domains h2{color:#00e676;margin-bottom:15px;font-size:1.3em}
+.domain{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;margin-bottom:8px;border-radius:10px;background:rgba(255,255,255,0.05);border-left:4px solid #555}
+.domain.active{border-left-color:#00e676;background:rgba(0,230,118,0.08)}
+.domain .name{font-weight:500}
+.domain .weight{color:#8e8ea0;font-size:0.9em}
+.section-header{color:#00e676;font-size:1.1em;margin:30px 0 10px;padding:10px 15px;background:rgba(0,230,118,0.06);border-radius:8px;border-left:3px solid #00e676}
+.files-grid{display:grid;gap:12px;margin-bottom:15px}
+.file-card{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:20px;text-decoration:none;color:inherit;transition:all 0.3s ease;display:flex;align-items:flex-start;gap:16px}
+.file-card:hover{background:rgba(0,230,118,0.1);border-color:rgba(0,230,118,0.3);transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,0,0,0.3)}
+.file-num{background:linear-gradient(135deg,#00e676,#00b0ff);color:#fff;font-weight:bold;font-size:1em;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.file-info h3{color:#fff;margin-bottom:4px;font-size:1em}
+.file-info p{color:#8e8ea0;font-size:0.85em;line-height:1.5}
+.tip-box{background:rgba(255,193,7,0.1);border:1px solid rgba(255,193,7,0.2);border-radius:12px;padding:20px;margin:30px 0}
+.tip-box h3{color:#ffc107;margin-bottom:10px}
+.tip-box ul{list-style:none;padding:0}
+.tip-box li{padding:6px 0;padding-left:20px;position:relative;color:#ccc;line-height:1.6}
+.tip-box li:before{content:">";position:absolute;left:0;color:#ffc107;font-weight:bold}
+.skills-table{width:100%;border-collapse:collapse;margin:15px 0;background:rgba(0,0,0,0.2);border-radius:10px;overflow:hidden}
+.skills-table th{background:rgba(0,230,118,0.12);color:#00e676;padding:10px 15px;text-align:left;font-size:0.85em}
+.skills-table td{padding:8px 15px;border-bottom:1px solid rgba(255,255,255,0.04);font-size:0.9em;color:#bbb}
+.skills-table tr:last-child td{border-bottom:none}
+.back-link{display:inline-block;margin-top:20px;padding:10px 24px;background:rgba(255,255,255,0.08);color:#00b0ff;text-decoration:none;border-radius:8px;font-size:0.9em;transition:background 0.2s}
+.back-link:hover{background:rgba(255,255,255,0.12)}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>AZ-500 Module 2</h1>
+<p class="subtitle">Secure Networking &mdash; Your Complete Study Guide</p>
+
+<div class="exam-facts">
+<h2>Module 2 Quick Facts</h2>
+<div class="facts-grid">
+<div class="fact"><div class="label">Exam Weight</div><div class="value">20-25%</div></div>
+<div class="fact"><div class="label">Topics</div><div class="value">3 Sections</div></div>
+<div class="fact"><div class="label">Key Focus</div><div class="value">NSG, Firewall, Private Access</div></div>
+<div class="fact"><div class="label">Difficulty</div><div class="value">High (many services)</div></div>
+</div>
+</div>
+
+<div class="domains">
+<h2>The 4 Exam Domains</h2>
+<div class="domain"><span class="name">1. Secure Identity and Access</span><span class="weight">15-20% &check;</span></div>
+<div class="domain active"><span class="name">2. Secure Networking</span><span class="weight">20-25% &larr; YOU ARE HERE</span></div>
+<div class="domain"><span class="name">3. Secure Compute, Storage &amp; Databases</span><span class="weight">20-25%</span></div>
+<div class="domain"><span class="name">4. Defender for Cloud &amp; Sentinel</span><span class="weight">30-35%</span></div>
+</div>
+
+<h2 style="color:#00e676;margin-bottom:5px">What You Must Know</h2>
+
+<div class="section-header">Section A: Security for Virtual Networks</div>
+<table class="skills-table">
+<tr><td>Plan &amp; implement NSGs and ASGs</td></tr>
+<tr><td>Manage VNets using Azure Virtual Network Manager</td></tr>
+<tr><td>Plan &amp; implement User-Defined Routes (UDRs)</td></tr>
+<tr><td>Plan &amp; implement VNet Peering or VPN Gateway</td></tr>
+<tr><td>Plan &amp; implement Virtual WAN + Secured Virtual Hub</td></tr>
+<tr><td>Secure VPN (Point-to-Site &amp; Site-to-Site)</td></tr>
+<tr><td>Implement encryption over ExpressRoute</td></tr>
+<tr><td>Configure firewall settings on Azure resources</td></tr>
+<tr><td>Monitor network security with Network Watcher</td></tr>
+</table>
+
+<div class="section-header">Section B: Security for Private Access</div>
+<table class="skills-table">
+<tr><td>Plan &amp; implement Service Endpoints</td></tr>
+<tr><td>Plan &amp; implement Private Endpoints</td></tr>
+<tr><td>Plan &amp; implement Private Link Services</td></tr>
+<tr><td>Network integration for App Service &amp; Functions</td></tr>
+<tr><td>Network security for App Service Environment (ASE)</td></tr>
+<tr><td>Network security for Azure SQL Managed Instance</td></tr>
+</table>
+
+<div class="section-header">Section C: Security for Public Access</div>
+<table class="skills-table">
+<tr><td>Plan &amp; implement TLS for apps (App Service, API Management)</td></tr>
+<tr><td>Plan, implement &amp; manage Azure Firewall + Firewall Manager</td></tr>
+<tr><td>Plan &amp; implement Azure Application Gateway</td></tr>
+<tr><td>Plan &amp; implement Azure Front Door + CDN</td></tr>
+<tr><td>Plan &amp; implement Web Application Firewall (WAF)</td></tr>
+<tr><td>Recommend when to use Azure DDoS Protection Standard</td></tr>
+</table>
+
+<h2 style="color:#00e676;margin:35px 0 18px">Study Files &mdash; Read in This Order</h2>
+
+<div class="files-grid">
+<a href="01-nsg-asg.html" class="file-card">
+<div class="file-num">01</div>
+<div class="file-info"><h3>NSGs &amp; ASGs</h3><p>Network Security Groups, rules, priority, Application Security Groups, best practices</p></div>
+</a>
+<a href="02-vnet-security.html" class="file-card">
+<div class="file-num">02</div>
+<div class="file-info"><h3>VNet Security &amp; Routing</h3><p>VNet Manager, UDRs, forced tunneling, VNet Peering, VPN Gateway</p></div>
+</a>
+<a href="03-vwan-vpn-expressroute.html" class="file-card">
+<div class="file-num">03</div>
+<div class="file-info"><h3>Virtual WAN, VPN &amp; ExpressRoute</h3><p>Secured Virtual Hub, S2S/P2S VPN, ExpressRoute encryption, MACsec</p></div>
+</a>
+<a href="04-azure-firewall.html" class="file-card">
+<div class="file-num">04</div>
+<div class="file-info"><h3>Azure Firewall</h3><p>Standard vs Premium, rule types, Firewall Manager, DNAT/SNAT, TLS inspection</p></div>
+</a>
+<a href="05-private-access.html" class="file-card">
+<div class="file-num">05</div>
+<div class="file-info"><h3>Private Access</h3><p>Service Endpoints vs Private Endpoints vs Private Link &mdash; the big comparison</p></div>
+</a>
+<a href="06-app-sql-network.html" class="file-card">
+<div class="file-num">06</div>
+<div class="file-info"><h3>App Service &amp; SQL Network Security</h3><p>VNet Integration, ASE, SQL MI network config, hybrid connections</p></div>
+</a>
+<a href="07-public-access.html" class="file-card">
+<div class="file-num">07</div>
+<div class="file-info"><h3>Public Access Security</h3><p>Application Gateway, Front Door, WAF, DDoS Protection, TLS</p></div>
+</a>
+<a href="08-network-watcher.html" class="file-card">
+<div class="file-num">08</div>
+<div class="file-info"><h3>Network Watcher &amp; Monitoring</h3><p>Packet capture, flow logs, connection troubleshoot, topology</p></div>
+</a>
+<a href="09-cheatsheet.html" class="file-card">
+<div class="file-num">09</div>
+<div class="file-info"><h3>Quick Revision Cheatsheet</h3><p>Everything condensed + decision trees for choosing the right service</p></div>
+</a>
+<a href="10-practice-scenarios.html" class="file-card">
+<div class="file-num">10</div>
+<div class="file-info"><h3>Practice Scenarios</h3><p>12 exam-style scenario questions with detailed answers</p></div>
+</a>
+<a href="11-gap-filler-supplement.html" class="file-card" style="border:1px solid rgba(255,215,0,0.3);background:rgba(255,215,0,0.05)">
+<div class="file-num" style="background:linear-gradient(135deg,#ffd700,#ff8c00)">11</div>
+<div class="file-info"><h3>Gap Filler Supplement</h3><p>CLI commands, DNS Private Resolver, Route Server, mTLS, subnet requirements, Azure Policy, HA patterns &mdash; the sneaky exam topics</p></div>
+</a>
+</div>
+
+<div class="tip-box">
+<h3>Module 2 Pro Tips</h3>
+<ul>
+<li><strong>This module has the most services to learn</strong> &mdash; NSG, ASG, UDR, VPN, ExpressRoute, Firewall, App Gateway, Front Door, WAF, DDoS, Private Link, Network Watcher. Don't panic. Focus on WHEN to use each.</li>
+<li><strong>The exam loves "which service?"</strong> questions &mdash; "Should you use NSG or Firewall? Service Endpoint or Private Endpoint? App Gateway or Front Door?" Comparison tables are your weapon.</li>
+<li><strong>Layer matters</strong> &mdash; NSG = L3/L4, WAF = L7 (HTTP), Firewall = L3/L4/L7 (all protocols). Know which layer each service operates at.</li>
+<li><strong>Private Endpoint is Microsoft's preferred answer</strong> for securing PaaS access. When in doubt, pick Private Endpoint.</li>
+</ul>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>01 - NSGs &amp; ASGs | AZ-500 Module 2</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0d1b2a;color:#e0e0e0;line-height:1.7}.nav{position:sticky;top:0;background:rgba(13,27,42,0.95);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.08);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;z-index:100}.nav a{color:#00e676;text-decoration:none;font-size:0.9em;padding:6px 14px;border-radius:8px;transition:background 0.2s}.nav a:hover{background:rgba(0,230,118,0.1)}.nav .title{color:#fff;font-weight:600}.container{max-width:850px;margin:0 auto;padding:30px 20px 60px}h1{font-size:2em;margin-bottom:8px;background:linear-gradient(90deg,#00e676,#00b0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.tagline{color:#8e8ea0;font-size:1.1em;margin-bottom:35px;font-style:italic}h2{color:#00e676;font-size:1.4em;margin:35px 0 15px;padding-bottom:8px;border-bottom:1px solid rgba(0,230,118,0.2)}h3{color:#7ecba1;font-size:1.15em;margin:25px 0 12px}p{margin-bottom:14px;color:#ccc}pre{background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:18px;margin:15px 0;overflow-x:auto;font-family:'Cascadia Code','Fira Code','Consolas',monospace;font-size:0.85em;line-height:1.6;color:#b8d4e3}.analogy{background:rgba(0,230,118,0.06);border-left:4px solid #00e676;border-radius:0 10px 10px 0;padding:18px 20px;margin:18px 0}.analogy-label{color:#00e676;font-weight:bold;font-size:0.85em;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}.exam-tip{background:rgba(255,193,7,0.08);border-left:4px solid #ffc107;border-radius:0 10px 10px 0;padding:15px 20px;margin:18px 0}.exam-tip strong{color:#ffc107}.warning{background:rgba(255,87,87,0.08);border-left:4px solid #ff5757;border-radius:0 10px 10px 0;padding:15px 20px;margin:18px 0}.warning strong{color:#ff5757}table{width:100%;border-collapse:collapse;margin:18px 0;background:rgba(0,0,0,0.2);border-radius:10px;overflow:hidden}th{background:rgba(0,230,118,0.12);color:#00e676;padding:12px 15px;text-align:left;font-size:0.9em;font-weight:600}td{padding:10px 15px;border-bottom:1px solid rgba(255,255,255,0.04);color:#bbb}tr:last-child td{border-bottom:none}.key-takeaways{background:rgba(76,175,80,0.08);border:1px solid rgba(76,175,80,0.2);border-radius:14px;padding:22px;margin:30px 0}.key-takeaways h2{color:#4caf50;border-bottom-color:rgba(76,175,80,0.2);margin-top:0}.key-takeaways ol{padding-left:22px;color:#bbb}.key-takeaways li{margin-bottom:8px}.next-link{display:inline-block;margin-top:20px;padding:12px 28px;background:linear-gradient(135deg,#00e676,#00b0ff);color:#fff;text-decoration:none;border-radius:10px;font-weight:600;transition:transform 0.2s,box-shadow 0.2s}.next-link:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,230,118,0.3)}ul{padding-left:22px;margin-bottom:14px}li{margin-bottom:6px;color:#bbb}strong{color:#e0e0e0}
+</style>
+</head>
+<body>
+<div class="nav">
+<a href="index.html">&larr; Home</a>
+<span class="title">01 / 10</span>
+<a href="02-vnet-security.html">Next &rarr;</a>
+</div>
+<div class="container">
+
+<h1>01 - Network Security Groups &amp; Application Security Groups</h1>
+<p class="tagline">The Bouncers at Every Door in Your Azure Network</p>
+
+<div class="analogy">
+<div class="analogy-label">Think of It This Way</div>
+<p style="margin:0">If your Azure Virtual Network is a building, <strong>NSGs are the security guards at every door</strong>. They check a list of rules: "Are you allowed in? Are you allowed out?" and either let traffic pass or block it.</p>
+</div>
+
+<h2>What is a Network Security Group (NSG)?</h2>
+<p>An NSG is a <strong>stateful packet filter</strong> that controls inbound and outbound network traffic to Azure resources. It contains a list of security rules that allow or deny traffic based on 5-tuple matching.</p>
+
+<pre>
+THE 5-TUPLE (What NSG Rules Match On):
+
+1. Source IP / CIDR range / Service Tag / ASG
+2. Source port range
+3. Destination IP / CIDR range / Service Tag / ASG
+4. Destination port range
+5. Protocol (TCP, UDP, ICMP, Any)
+</pre>
+
+<h2>Where Can You Attach an NSG?</h2>
+<pre>
+TWO places only:
+
+1. SUBNET level    --> Applies to ALL resources in that subnet
+2. NIC level       --> Applies to that specific network interface
+
+    +-- Virtual Network --+
+    |                      |
+    |  +-- Subnet --+      |
+    |  | [NSG-Sub]  |      |    NSG attached to subnet
+    |  |            |      |    filters ALL traffic in/out
+    |  |  VM-1 [NSG-NIC]   |    NSG on NIC adds ANOTHER layer
+    |  |  VM-2 (no NIC NSG)|    Only subnet NSG applies
+    |  +------------+      |
+    +----------------------+
+
+    If BOTH exist: Traffic must pass BOTH NSGs!
+
+    INBOUND:  Subnet NSG first --> then NIC NSG
+    OUTBOUND: NIC NSG first --> then Subnet NSG
+</pre>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> When both subnet and NIC NSGs exist, traffic must be allowed by BOTH. If the subnet NSG blocks it, the NIC NSG never even sees it.
+</div>
+
+<h2>NSG Rules - How They Work</h2>
+
+<h3>Rule Properties</h3>
+<table>
+<tr><th>Property</th><th>Description</th></tr>
+<tr><td><strong>Priority</strong></td><td>100-4096. <strong>Lower number = higher priority</strong>. First match wins!</td></tr>
+<tr><td><strong>Source</strong></td><td>IP, CIDR, Service Tag, or ASG</td></tr>
+<tr><td><strong>Source Port</strong></td><td>Port or range (usually * for any)</td></tr>
+<tr><td><strong>Destination</strong></td><td>IP, CIDR, Service Tag, or ASG</td></tr>
+<tr><td><strong>Dest Port</strong></td><td>Port or range (e.g., 443, 80, 3389)</td></tr>
+<tr><td><strong>Protocol</strong></td><td>TCP, UDP, ICMP, or Any</td></tr>
+<tr><td><strong>Action</strong></td><td>Allow or Deny</td></tr>
+<tr><td><strong>Direction</strong></td><td>Inbound or Outbound</td></tr>
+</table>
+
+<h3>Rule Processing Order</h3>
+<pre>
+Rules are processed in PRIORITY ORDER (lowest number first).
+FIRST MATCH WINS. Remaining rules are NOT evaluated.
+
+Example inbound rules:
+  Priority 100: Allow TCP 443 from 10.0.0.0/8     --> ALLOW HTTPS from internal
+  Priority 200: Deny TCP 443 from Any              --> DENY HTTPS from everywhere else
+  Priority 300: Allow TCP 80 from Any              --> ALLOW HTTP from anywhere
+
+Traffic from 10.0.1.5 on port 443:
+  --> Matches rule 100 (Allow) --> ALLOWED. Rule 200 never checked.
+
+Traffic from 8.8.8.8 on port 443:
+  --> Doesn't match 100 --> Checks 200 (Deny) --> DENIED.
+</pre>
+
+<h2>Default Rules (Can't Delete, Can't Modify)</h2>
+<pre>
+Every NSG comes with these DEFAULT rules:
+
+INBOUND DEFAULTS:
+  Priority 65000: Allow VirtualNetwork --> VirtualNetwork  (VNet internal)
+  Priority 65001: Allow AzureLoadBalancer --> Any           (health probes)
+  Priority 65500: Deny Any --> Any                         (DENY ALL else)
+
+OUTBOUND DEFAULTS:
+  Priority 65000: Allow VirtualNetwork --> VirtualNetwork
+  Priority 65001: Allow Any --> Internet                   (outbound internet)
+  Priority 65500: Deny Any --> Any
+
+KEY INSIGHT: By default, VMs CAN reach the internet outbound,
+             but CANNOT receive inbound traffic from internet.
+</pre>
+
+<div class="warning">
+<strong>IMPORTANT:</strong> Default rules have priority 65000+. Your custom rules (100-4096) are ALWAYS evaluated first. You can't delete defaults, but you can override them with higher-priority rules.
+</div>
+
+<h2>Service Tags - Smart IP Shortcuts</h2>
+<p>Instead of managing lists of IP addresses, use <strong>Service Tags</strong>:</p>
+<table>
+<tr><th>Service Tag</th><th>What It Represents</th></tr>
+<tr><td><strong>VirtualNetwork</strong></td><td>All VNet address space + peered VNets + on-prem (via VPN/ER)</td></tr>
+<tr><td><strong>AzureLoadBalancer</strong></td><td>Azure's infrastructure load balancer (health probes)</td></tr>
+<tr><td><strong>Internet</strong></td><td>Everything OUTSIDE the VNet (public internet)</td></tr>
+<tr><td><strong>AzureCloud</strong></td><td>All Azure datacenter IPs</td></tr>
+<tr><td><strong>AzureCloud.WestEurope</strong></td><td>Azure IPs in a specific region</td></tr>
+<tr><td><strong>Storage</strong></td><td>Azure Storage service IPs</td></tr>
+<tr><td><strong>Sql</strong></td><td>Azure SQL service IPs</td></tr>
+<tr><td><strong>AzureKeyVault</strong></td><td>Azure Key Vault IPs</td></tr>
+<tr><td><strong>AzureActiveDirectory</strong></td><td>Microsoft Entra ID IPs</td></tr>
+<tr><td><strong>GatewayManager</strong></td><td>Azure VPN/App Gateway management</td></tr>
+</table>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> Service Tags are maintained by Microsoft and auto-updated. You DON'T manage the IPs. This is much better than hardcoding IPs in rules.
+</div>
+
+<h2>Application Security Groups (ASGs)</h2>
+<p>ASGs let you group VMs by <strong>application role</strong> instead of IP addresses.</p>
+
+<div class="analogy">
+<div class="analogy-label">The Problem ASGs Solve</div>
+<pre style="background:none;border:none;padding:0;margin:0;color:#b8d4e3">
+WITHOUT ASGs:
+"Allow TCP 443 from 10.0.1.4, 10.0.1.5, 10.0.1.6 to 10.0.2.10, 10.0.2.11"
+(Nightmare when IPs change! You have 50 web servers!)
+
+WITH ASGs:
+"Allow TCP 443 from ASG:WebServers to ASG:AppServers"
+(Add/remove VMs from groups. Rules stay clean!)
+</pre>
+</div>
+
+<pre>
+HOW ASGs WORK:
+
+1. Create ASGs:
+   - ASG: "WebServers"
+   - ASG: "AppServers"
+   - ASG: "DBServers"
+
+2. Assign VM NICs to ASGs:
+   - VM-Web-01 NIC --> WebServers ASG
+   - VM-Web-02 NIC --> WebServers ASG
+   - VM-App-01 NIC --> AppServers ASG
+   - VM-DB-01 NIC  --> DBServers ASG
+
+3. Write NSG rules using ASGs:
+   Priority 100: Allow TCP 443 from Internet --> ASG:WebServers
+   Priority 200: Allow TCP 8080 from ASG:WebServers --> ASG:AppServers
+   Priority 300: Allow TCP 1433 from ASG:AppServers --> ASG:DBServers
+   Priority 400: Deny Any from Any --> Any
+
+RESULT: Clean micro-segmentation! Web can talk to App, App to DB,
+        but Web CANNOT talk directly to DB.
+</pre>
+
+<h3>ASG Rules</h3>
+<ul>
+<li>A NIC can belong to <strong>multiple ASGs</strong></li>
+<li>All NICs in an ASG must be in the <strong>same VNet</strong></li>
+<li>You can use ASGs in source OR destination (or both)</li>
+<li>You <strong>CANNOT mix</strong> ASGs from different VNets in the same rule</li>
+<li>ASGs are FREE (no extra cost)</li>
+</ul>
+
+<h2>NSG Flow Logs</h2>
+<pre>
+NSG Flow Logs record all IP traffic flowing through an NSG.
+
+What they capture:
+- Source/Destination IP and Port
+- Protocol
+- Traffic direction (inbound/outbound)
+- Whether traffic was allowed or denied
+- Bytes and packets count (Version 2)
+
+Where logs go: Azure Storage Account
+Analyze with:  Traffic Analytics (in Network Watcher)
+
+Flow Log Versions:
+  Version 1: Basic 5-tuple info + allow/deny
+  Version 2: Adds byte count, packet count, flow state
+  (Always use Version 2!)
+</pre>
+
+<h2>NSG vs. Azure Firewall - When to Use Which?</h2>
+<table>
+<tr><th></th><th>NSG</th><th>Azure Firewall</th></tr>
+<tr><td><strong>OSI Layer</strong></td><td>L3/L4 (IP + Port)</td><td>L3/L4/L7 (IP + Port + FQDN + URL)</td></tr>
+<tr><td><strong>Scope</strong></td><td>Subnet or NIC</td><td>Entire VNet / Hub</td></tr>
+<tr><td><strong>FQDN filtering</strong></td><td>No</td><td>Yes (e.g., *.microsoft.com)</td></tr>
+<tr><td><strong>Threat intelligence</strong></td><td>No</td><td>Yes (Premium)</td></tr>
+<tr><td><strong>TLS inspection</strong></td><td>No</td><td>Yes (Premium)</td></tr>
+<tr><td><strong>NAT</strong></td><td>No</td><td>Yes (DNAT/SNAT)</td></tr>
+<tr><td><strong>Cost</strong></td><td>Free</td><td>~$900+/month</td></tr>
+<tr><td><strong>Best for</strong></td><td>Micro-segmentation within a VNet</td><td>Centralized network-wide control</td></tr>
+</table>
+
+<div class="exam-tip">
+<strong>EXAM ANSWER PATTERN:</strong><br>
+"Filter by IP and port within a subnet?" &rarr; <strong>NSG</strong><br>
+"Filter by FQDN or inspect TLS?" &rarr; <strong>Azure Firewall</strong><br>
+"Micro-segment VMs by application role?" &rarr; <strong>NSG + ASGs</strong><br>
+"Centralized logging of all network traffic?" &rarr; <strong>Azure Firewall</strong>
+</div>
+
+<h2>Common Exam Scenarios</h2>
+<div class="analogy" style="border-left-color:#9c27b0;background:rgba(156,39,176,0.06)">
+<strong style="color:#ce93d8">Scenario 1:</strong> "Block all RDP from internet to all VMs, but allow from internal network."<br>
+<strong>Answer:</strong> NSG rule: Priority 100 Allow TCP 3389 from VirtualNetwork. Priority 200 Deny TCP 3389 from Internet.
+</div>
+<div class="analogy" style="border-left-color:#9c27b0;background:rgba(156,39,176,0.06)">
+<strong style="color:#ce93d8">Scenario 2:</strong> "Web servers should accept HTTPS from internet, app servers should only accept from web servers."<br>
+<strong>Answer:</strong> Create ASGs (WebServers, AppServers). NSG rules: Allow 443 Internet&rarr;WebServers, Allow 8080 WebServers&rarr;AppServers, Deny all else.
+</div>
+<div class="analogy" style="border-left-color:#9c27b0;background:rgba(156,39,176,0.06)">
+<strong style="color:#ce93d8">Scenario 3:</strong> "Audit all traffic allowed/denied for compliance."<br>
+<strong>Answer:</strong> Enable <strong>NSG Flow Logs (Version 2)</strong> and send to Storage Account. Use <strong>Traffic Analytics</strong> for visualization.
+</div>
+
+<div class="key-takeaways">
+<h2>Key Takeaways</h2>
+<ol>
+<li>NSGs filter traffic at L3/L4 (IP + Port) &mdash; attached to <strong>subnet or NIC</strong></li>
+<li>Rules processed by <strong>priority (lowest number first)</strong>. First match wins.</li>
+<li>Default rules: VNet-to-VNet allowed, outbound internet allowed, inbound internet denied</li>
+<li>When NSG on BOTH subnet and NIC: traffic must pass <strong>both</strong></li>
+<li><strong>Service Tags</strong> = Microsoft-managed IP groups (VirtualNetwork, Internet, Storage, etc.)</li>
+<li><strong>ASGs</strong> = Group VMs by role, use in rules instead of IPs &mdash; clean micro-segmentation</li>
+<li>ASG NICs must be in the <strong>same VNet</strong></li>
+<li><strong>NSG Flow Logs v2</strong> for traffic auditing &rarr; Traffic Analytics for insights</li>
+<li>NSG = free, per-subnet/NIC | Azure Firewall = paid, centralized, more features</li>
+<li>NSGs are <strong>stateful</strong> &mdash; if inbound is allowed, return traffic is auto-allowed</li>
+</ol>
+</div>
+
+<a href="02-vnet-security.html" class="next-link">Next: VNet Security &amp; Routing &rarr;</a>
+</div>
+</body>
+</html>

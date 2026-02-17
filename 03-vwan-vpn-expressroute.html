@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>03 - Virtual WAN, VPN &amp; ExpressRoute | AZ-500 Module 2</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0d1b2a;color:#e0e0e0;line-height:1.7}.nav{position:sticky;top:0;background:rgba(13,27,42,0.95);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.08);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;z-index:100}.nav a{color:#00e676;text-decoration:none;font-size:0.9em;padding:6px 14px;border-radius:8px;transition:background 0.2s}.nav a:hover{background:rgba(0,230,118,0.1)}.nav .title{color:#fff;font-weight:600}.container{max-width:850px;margin:0 auto;padding:30px 20px 60px}h1{font-size:2em;margin-bottom:8px;background:linear-gradient(90deg,#00e676,#00b0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.tagline{color:#8e8ea0;font-size:1.1em;margin-bottom:35px;font-style:italic}h2{color:#00e676;font-size:1.4em;margin:35px 0 15px;padding-bottom:8px;border-bottom:1px solid rgba(0,230,118,0.2)}h3{color:#7ecba1;font-size:1.15em;margin:25px 0 12px}p{margin-bottom:14px;color:#ccc}pre{background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:18px;margin:15px 0;overflow-x:auto;font-family:'Cascadia Code','Fira Code','Consolas',monospace;font-size:0.85em;line-height:1.6;color:#b8d4e3}.analogy{background:rgba(0,230,118,0.06);border-left:4px solid #00e676;border-radius:0 10px 10px 0;padding:18px 20px;margin:18px 0}.analogy-label{color:#00e676;font-weight:bold;font-size:0.85em;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}.exam-tip{background:rgba(255,193,7,0.08);border-left:4px solid #ffc107;border-radius:0 10px 10px 0;padding:15px 20px;margin:18px 0}.exam-tip strong{color:#ffc107}.warning{background:rgba(255,87,87,0.08);border-left:4px solid #ff5757;border-radius:0 10px 10px 0;padding:15px 20px;margin:18px 0}.warning strong{color:#ff5757}table{width:100%;border-collapse:collapse;margin:18px 0;background:rgba(0,0,0,0.2);border-radius:10px;overflow:hidden}th{background:rgba(0,230,118,0.12);color:#00e676;padding:12px 15px;text-align:left;font-size:0.9em;font-weight:600}td{padding:10px 15px;border-bottom:1px solid rgba(255,255,255,0.04);color:#bbb}tr:last-child td{border-bottom:none}.key-takeaways{background:rgba(76,175,80,0.08);border:1px solid rgba(76,175,80,0.2);border-radius:14px;padding:22px;margin:30px 0}.key-takeaways h2{color:#4caf50;border-bottom-color:rgba(76,175,80,0.2);margin-top:0}.key-takeaways ol{padding-left:22px;color:#bbb}.key-takeaways li{margin-bottom:8px}.next-link{display:inline-block;margin-top:20px;padding:12px 28px;background:linear-gradient(135deg,#00e676,#00b0ff);color:#fff;text-decoration:none;border-radius:10px;font-weight:600;transition:transform 0.2s,box-shadow 0.2s}.next-link:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,230,118,0.3)}ul{padding-left:22px;margin-bottom:14px}li{margin-bottom:6px;color:#bbb}strong{color:#e0e0e0}.vs-box{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:18px 0}.vs-box>div{background:rgba(0,0,0,0.25);border-radius:10px;padding:20px;border-top:3px solid #555}@media(max-width:600px){.vs-box{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="nav">
+<a href="02-vnet-security.html">&larr; Prev</a>
+<span class="title">03 / 10</span>
+<a href="04-azure-firewall.html">Next &rarr;</a>
+</div>
+<div class="container">
+
+<h1>03 - Virtual WAN, VPN &amp; ExpressRoute</h1>
+<p class="tagline">The Highways Connecting Your World to Azure</p>
+
+<h2>Azure Virtual WAN</h2>
+<div class="analogy">
+<div class="analogy-label">Think of It This Way</div>
+<p style="margin:0">Virtual WAN is like a <strong>managed highway interchange</strong>. Instead of manually connecting every office to every VNet (spaghetti routing), Azure gives you a central hub that automatically connects everything.</p>
+</div>
+
+<pre>
+WHAT VIRTUAL WAN PROVIDES:
+
++-- Virtual WAN (Global resource) --+
+|                                    |
+|  +-- Hub (West Europe) --+        |     Hubs are REGIONAL
+|  |  VPN Gateway          |        |     and Microsoft-managed
+|  |  ExpressRoute Gateway |        |
+|  |  Azure Firewall       |        |
+|  |  P2S Gateway          |        |
+|  +-- Connected VNets --+  |        |
+|  |  Spoke-VNet-1       |  |        |
+|  |  Spoke-VNet-2       |  |        |
+|  +-----------------------+ |        |
+|                            |        |
+|  +-- Hub (East US) ------+|        |     Hubs auto-peer with
+|  |  VPN Gateway          ||        |     each other (transitive!)
+|  |  Spoke-VNet-3         ||        |
+|  +-----------------------+|        |
++----------------------------+
+
+KEY BENEFIT: Hub-to-hub is AUTOMATIC. Unlike manual VNet peering,
+Virtual WAN gives you TRANSITIVE routing out of the box!
+</pre>
+
+<h3>Virtual WAN Tiers</h3>
+<table>
+<tr><th>Feature</th><th>Basic</th><th>Standard</th></tr>
+<tr><td>S2S VPN</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>P2S VPN</td><td>No</td><td>Yes</td></tr>
+<tr><td>ExpressRoute</td><td>No</td><td>Yes</td></tr>
+<tr><td>Hub-to-Hub</td><td>No</td><td>Yes</td></tr>
+<tr><td>Azure Firewall in hub</td><td>No</td><td>Yes</td></tr>
+<tr><td>VNet-to-VNet transit</td><td>No</td><td>Yes</td></tr>
+</table>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> If the question mentions hub-to-hub, P2S, ExpressRoute, or Firewall in the hub &rarr; it's the <strong>Standard</strong> tier. Basic only supports S2S VPN.
+</div>
+
+<h2>Secured Virtual Hub</h2>
+<pre>
+A SECURED VIRTUAL HUB = Virtual WAN Hub + Azure Firewall (or 3rd-party NVA)
+
+Managed by: Azure Firewall Manager
+
+What you get:
+- Centralized traffic inspection in the hub
+- Routing policies for:
+  * Private Traffic (VNet-to-VNet, Branch-to-VNet)
+  * Internet Traffic (VNet-to-Internet, Branch-to-Internet)
+- Azure Firewall Manager creates routes automatically
+- No manual UDR management needed!
+
+                   On-Prem
+                     |
+              [VPN / ExpressRoute]
+                     |
+              +-- Secured Hub --+
+              | [Azure Firewall]|     All traffic inspected
+              +------|----------+     by the firewall
+                /          \
+          Spoke-VNet-1  Spoke-VNet-2
+</pre>
+
+<div class="exam-tip">
+<strong>EXAM SCENARIO:</strong> "Inspect all east-west and internet traffic centrally for multiple VNets." &rarr; <strong>Secured Virtual Hub</strong> with Azure Firewall and routing policies.
+</div>
+
+<h2>ExpressRoute</h2>
+<pre>
+ExpressRoute = PRIVATE dedicated connection to Azure (not over internet)
+
+YOUR OFFICE ----[Private fiber via provider]----> AZURE
+
+Key Facts:
+- Does NOT go over the public internet
+- Provided by connectivity providers (AT&T, Equinix, etc.)
+- Bandwidth: 50 Mbps to 100 Gbps
+- Two types of peering:
+  * Microsoft Peering: Access M365, Dynamics, Azure PaaS (public IPs)
+  * Private Peering: Access VNets (private IPs)
+- ExpressRoute is NOT encrypted by default!
+</pre>
+
+<div class="warning">
+<strong>CRITICAL:</strong> ExpressRoute provides a PRIVATE path but does <strong>NOT encrypt</strong> traffic by default! It's like a private road &mdash; nobody else can use it, but the cargo isn't locked.
+</div>
+
+<h3>How to Encrypt ExpressRoute Traffic</h3>
+<table>
+<tr><th>Method</th><th>Layer</th><th>How</th><th>Max Throughput</th></tr>
+<tr><td><strong>IPsec/VPN over ExpressRoute</strong></td><td>L3 (Network)</td><td>S2S VPN tunnel over the private peering</td><td>~1 Gbps per tunnel</td></tr>
+<tr><td><strong>MACsec</strong></td><td>L2 (Data Link)</td><td>Point-to-point encryption on the physical link</td><td>Line rate (10/100 Gbps)</td></tr>
+<tr><td><strong>Application-level TLS/SSL</strong></td><td>L7 (Application)</td><td>HTTPS encryption in your app</td><td>No limit</td></tr>
+</table>
+
+<pre>
+IPsec OVER ExpressRoute (most common for exam):
+
+On-Prem  ---[IPsec VPN tunnel inside ExpressRoute private peering]---> Azure VPN GW
+
+Setup:
+1. You already have ExpressRoute with private peering
+2. Create a VPN Gateway in the same VNet as ExpressRoute GW
+3. Configure S2S VPN connection OVER the ExpressRoute private peering
+4. Traffic goes: On-prem --> ER circuit --> VPN tunnel --> Azure
+
+NOTE: VPN throughput limited to ~1 Gbps (even if ER is 10 Gbps)
+
+MACsec:
+- Encrypts at the physical layer (Layer 2)
+- Requires ExpressRoute Direct (dedicated ports)
+- Configured on the ExpressRoute circuit (not in Azure portal)
+- Best for: maximum throughput with encryption
+</pre>
+
+<h2>VPN Security Best Practices</h2>
+<pre>
+FOR ALL VPN CONNECTIONS:
+
+1. Use STRONG encryption:
+   - IKEv2 (not IKEv1)
+   - AES-256-GCM for encryption
+   - SHA-384 for integrity
+   - DH Group 24 or ECP384 for key exchange
+
+2. Use CUSTOM IPsec/IKE policy (don't rely on defaults)
+   - Azure lets you set custom policies per connection
+
+3. For P2S VPN:
+   - Prefer OpenVPN protocol (supports Entra ID auth + MFA)
+   - IKEv2 for native OS support (Windows, macOS)
+   - SSTP only for Windows (TCP 443, firewall-friendly)
+   - Use Entra ID auth for Conditional Access integration
+
+4. For S2S VPN:
+   - Use BGP for dynamic routing (more resilient)
+   - Configure active-active gateways for HA
+   - Monitor with Azure VPN diagnostics
+</pre>
+
+<h2>ExpressRoute vs. VPN - Quick Comparison</h2>
+<table>
+<tr><th></th><th>ExpressRoute</th><th>VPN Gateway (S2S)</th></tr>
+<tr><td><strong>Connection</strong></td><td>Private dedicated circuit</td><td>IPsec over public internet</td></tr>
+<tr><td><strong>Bandwidth</strong></td><td>Up to 100 Gbps</td><td>Up to 10 Gbps</td></tr>
+<tr><td><strong>Encrypted?</strong></td><td>No (add IPsec/MACsec)</td><td>Yes (IPsec built-in)</td></tr>
+<tr><td><strong>Latency</strong></td><td>Predictable, low</td><td>Variable (internet-dependent)</td></tr>
+<tr><td><strong>SLA</strong></td><td>99.95%</td><td>99.9% (active-active) / 99.95%</td></tr>
+<tr><td><strong>Cost</strong></td><td>$$$ (provider circuit fees)</td><td>$ (just gateway cost)</td></tr>
+<tr><td><strong>Best for</strong></td><td>High bandwidth, low latency, regulated</td><td>General connectivity, cost-sensitive</td></tr>
+<tr><td><strong>Can coexist?</strong></td><td colspan="2" style="text-align:center"><strong>Yes!</strong> Use ER as primary, VPN as failover</td></tr>
+</table>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> ExpressRoute + VPN coexistence = best practice for HA. ExpressRoute is primary (private, fast). VPN is failover (encrypted, over internet). If ER goes down, VPN takes over.
+</div>
+
+<div class="key-takeaways">
+<h2>Key Takeaways</h2>
+<ol>
+<li>Virtual WAN provides <strong>transitive routing</strong> automatically (unlike manual peering)</li>
+<li>Secured Virtual Hub = VWAN Hub + Azure Firewall, managed by Firewall Manager</li>
+<li>VWAN Standard tier needed for P2S, ExpressRoute, hub-to-hub, Firewall</li>
+<li>ExpressRoute is private but <strong>NOT encrypted by default</strong></li>
+<li>Encrypt ER with: IPsec over ER (~1 Gbps) or MACsec (line rate, needs ER Direct)</li>
+<li>VPN is always encrypted (IPsec/IKE)</li>
+<li>P2S + OpenVPN + Entra ID auth = Conditional Access + MFA support</li>
+<li>Use custom IPsec policies with strong algorithms (AES-256-GCM, IKEv2)</li>
+<li>ExpressRoute + VPN coexistence for high availability</li>
+<li>Secured Virtual Hub inspects all traffic (east-west + internet) centrally</li>
+</ol>
+</div>
+
+<a href="04-azure-firewall.html" class="next-link">Next: Azure Firewall &rarr;</a>
+</div>
+</body>
+</html>

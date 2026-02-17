@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>05 - Private Access | AZ-500 Module 2</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0d1b2a;color:#e0e0e0;line-height:1.7}.nav{position:sticky;top:0;background:rgba(13,27,42,0.95);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.08);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;z-index:100}.nav a{color:#00e676;text-decoration:none;font-size:0.9em;padding:6px 14px;border-radius:8px;transition:background 0.2s}.nav a:hover{background:rgba(0,230,118,0.1)}.nav .title{color:#fff;font-weight:600}.container{max-width:850px;margin:0 auto;padding:30px 20px 60px}h1{font-size:2em;margin-bottom:8px;background:linear-gradient(90deg,#00e676,#00b0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.tagline{color:#8e8ea0;font-size:1.1em;margin-bottom:35px;font-style:italic}h2{color:#00e676;font-size:1.4em;margin:35px 0 15px;padding-bottom:8px;border-bottom:1px solid rgba(0,230,118,0.2)}h3{color:#7ecba1;font-size:1.15em;margin:25px 0 12px}p{margin-bottom:14px;color:#ccc}pre{background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:18px;margin:15px 0;overflow-x:auto;font-family:'Cascadia Code','Fira Code','Consolas',monospace;font-size:0.85em;line-height:1.6;color:#b8d4e3}.exam-tip{background:rgba(255,193,7,0.08);border-left:4px solid #ffc107;border-radius:0 10px 10px 0;padding:15px 20px;margin:18px 0}.exam-tip strong{color:#ffc107}.warning{background:rgba(255,87,87,0.08);border-left:4px solid #ff5757;border-radius:0 10px 10px 0;padding:15px 20px;margin:18px 0}.warning strong{color:#ff5757}table{width:100%;border-collapse:collapse;margin:18px 0;background:rgba(0,0,0,0.2);border-radius:10px;overflow:hidden}th{background:rgba(0,230,118,0.12);color:#00e676;padding:12px 15px;text-align:left;font-size:0.9em;font-weight:600}td{padding:10px 15px;border-bottom:1px solid rgba(255,255,255,0.04);color:#bbb}tr:last-child td{border-bottom:none}.key-takeaways{background:rgba(76,175,80,0.08);border:1px solid rgba(76,175,80,0.2);border-radius:14px;padding:22px;margin:30px 0}.key-takeaways h2{color:#4caf50;border-bottom-color:rgba(76,175,80,0.2);margin-top:0}.key-takeaways ol{padding-left:22px;color:#bbb}.key-takeaways li{margin-bottom:8px}.next-link{display:inline-block;margin-top:20px;padding:12px 28px;background:linear-gradient(135deg,#00e676,#00b0ff);color:#fff;text-decoration:none;border-radius:10px;font-weight:600;transition:transform 0.2s,box-shadow 0.2s}.next-link:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,230,118,0.3)}ul{padding-left:22px;margin-bottom:14px}li{margin-bottom:6px;color:#bbb}strong{color:#e0e0e0}.golden{background:rgba(255,215,0,0.08);border:2px solid rgba(255,215,0,0.3);border-radius:14px;padding:20px;margin:20px 0;text-align:center}.golden h3{color:#ffd700;margin-bottom:10px}.golden p{color:#ddd;font-size:1.05em}.vs-box{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:18px 0}.vs-box>div{background:rgba(0,0,0,0.25);border-radius:10px;padding:20px;border-top:3px solid #555}@media(max-width:600px){.vs-box{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="nav">
+<a href="04-azure-firewall.html">&larr; Prev</a>
+<span class="title">05 / 10</span>
+<a href="06-app-sql-network.html">Next &rarr;</a>
+</div>
+<div class="container">
+
+<h1>05 - Private Access</h1>
+<p class="tagline">Service Endpoints vs Private Endpoints vs Private Link &mdash; The Big Comparison</p>
+
+<div class="warning">
+<strong>This is one of the MOST TESTED topics in Module 2.</strong> The exam loves asking "which one should you use?" Know the differences cold.
+</div>
+
+<h2>The Problem: PaaS Services Have Public Endpoints</h2>
+<pre>
+By default, Azure PaaS services (Storage, SQL, Key Vault) have PUBLIC endpoints:
+
+Your VM (10.0.1.5) ---[INTERNET]---> Storage Account (public IP: 52.x.x.x)
+
+Even though BOTH are in Azure, traffic goes over the public internet path.
+This is a security concern for regulated industries!
+
+TWO SOLUTIONS:
+  1. Service Endpoints   (extend your VNet identity to the service)
+  2. Private Endpoints   (bring the service INTO your VNet with private IP)
+</pre>
+
+<h2>Service Endpoints</h2>
+<pre>
+WHAT: Extends your VNet's identity to Azure PaaS services.
+HOW: Traffic goes over Azure backbone (not internet), but
+     the service still uses its PUBLIC IP address.
+
+    VM (10.0.1.5) --[Azure backbone]--> Storage (52.x.x.x)
+                     (optimized route)   (still public IP)
+
+SETUP:
+  1. Enable Service Endpoint on SUBNET for a service (e.g., Microsoft.Storage)
+  2. On the PaaS resource, add a NETWORK RULE:
+     "Allow access from VNet/Subnet X"
+  3. Optionally deny all other access
+
+EFFECT:
+  - Traffic takes an optimized route over Azure backbone
+  - PaaS service sees traffic coming from your VNet
+  - You can restrict the service to ONLY accept from your VNet
+</pre>
+
+<h2>Private Endpoints</h2>
+<pre>
+WHAT: Creates a PRIVATE IP address for a PaaS service inside your VNet.
+HOW: A network interface (NIC) is injected into your subnet with a
+     private IP that maps to the specific PaaS resource.
+
+    VM (10.0.1.5) --> Private Endpoint (10.0.2.10) = Storage Account
+                      (private IP in YOUR VNet!)
+
+SETUP:
+  1. Create a Private Endpoint resource
+  2. Select the PaaS resource to connect to
+  3. Select the subnet where the private IP will live
+  4. Configure Private DNS Zone for name resolution
+  5. Optionally disable public access on the PaaS resource
+
+EFFECT:
+  - The PaaS service gets a PRIVATE IP in your VNet
+  - Traffic never leaves your VNet / Microsoft backbone
+  - On-premises can access via VPN/ExpressRoute (private IP!)
+  - Cross-region access is supported
+</pre>
+
+<h2>The Critical Comparison</h2>
+<table>
+<tr><th>Feature</th><th>Service Endpoint</th><th>Private Endpoint</th></tr>
+<tr><td><strong>IP used</strong></td><td>Public IP of the service</td><td><strong>Private IP in your VNet</strong></td></tr>
+<tr><td><strong>Where service lives</strong></td><td>Outside your VNet</td><td><strong>Inside your VNet</strong> (via NIC)</td></tr>
+<tr><td><strong>On-premises access</strong></td><td style="color:#ff5757">NOT supported</td><td style="color:#4caf50"><strong>Supported</strong> (via VPN/ER)</td></tr>
+<tr><td><strong>Cross-region</strong></td><td style="color:#ff5757">Limited</td><td style="color:#4caf50"><strong>Supported</strong></td></tr>
+<tr><td><strong>Data exfiltration protection</strong></td><td>Low (subnet-level)</td><td><strong>High</strong> (maps to specific resource)</td></tr>
+<tr><td><strong>DNS configuration</strong></td><td>Not needed</td><td><strong>Required</strong> (Private DNS Zone)</td></tr>
+<tr><td><strong>Complexity</strong></td><td style="color:#4caf50">Simple</td><td>More complex</td></tr>
+<tr><td><strong>Cost</strong></td><td style="color:#4caf50">Free</td><td>Has cost (~$7.30/month + data)</td></tr>
+<tr><td><strong>NSG support</strong></td><td>Yes (subnet NSG)</td><td>Yes (since 2022)</td></tr>
+<tr><td><strong>Microsoft recommendation</strong></td><td>Good for simple cases</td><td><strong>Preferred for security</strong></td></tr>
+</table>
+
+<div class="golden">
+<h3>EXAM GOLDEN RULE</h3>
+<p>When the exam asks for the MOST SECURE way to access a PaaS service from Azure or on-prem:<br><strong>The answer is almost always PRIVATE ENDPOINT.</strong></p>
+</div>
+
+<h3>Data Exfiltration - Why Private Endpoint Wins</h3>
+<pre>
+SERVICE ENDPOINT RISK:
+  Service Endpoint for "Microsoft.Storage" on a subnet allows
+  access to ALL Azure Storage accounts (not just yours!).
+  A malicious insider could copy data to THEIR storage account.
+
+  Fix: Service Endpoint POLICIES (preview) can restrict to specific accounts.
+  But this only works for Azure Storage.
+
+PRIVATE ENDPOINT:
+  Maps to ONE SPECIFIC resource (e.g., YOUR storage account).
+  Cannot be used to reach any other storage account.
+  Built-in data exfiltration protection!
+</pre>
+
+<h2>Private Link Service</h2>
+<pre>
+WHAT: Lets you EXPOSE your own service (running on VMs/VMSS behind
+      a Standard Load Balancer) via Private Endpoint.
+
+USE CASE: You're a SaaS provider. Your customers want to access
+          your service privately (not over internet).
+
+HOW IT WORKS:
+  Provider side:
+    Your VMs --> Standard Load Balancer --> Private Link Service
+
+  Consumer side:
+    Consumer creates a Private Endpoint --> connects to your Private Link Service
+    Consumer gets a private IP in THEIR VNet that maps to YOUR service
+
+  Provider and Consumer can be in:
+    - Different subscriptions
+    - Different tenants
+    - Different regions!
+
+APPROVAL:
+  Provider can set: Auto-approve or Manual approval
+  Manual: Provider reviews and approves each connection request
+</pre>
+
+<h2>Private DNS Zones for Private Endpoints</h2>
+<pre>
+WHY DNS MATTERS:
+
+Without DNS config, your app still resolves:
+  mystorage.blob.core.windows.net --> 52.x.x.x (public IP!)
+
+With Private DNS Zone:
+  mystorage.blob.core.windows.net --> 10.0.2.10 (private IP!)
+
+HOW TO SET UP:
+  1. Create a Private DNS Zone:
+     "privatelink.blob.core.windows.net" (for Storage Blob)
+  2. Link it to your VNet
+  3. Enable auto-registration (Private Endpoint auto-creates DNS record)
+
+COMMON PRIVATE DNS ZONE NAMES:
+  Storage Blob:   privatelink.blob.core.windows.net
+  Storage File:   privatelink.file.core.windows.net
+  SQL Database:   privatelink.database.windows.net
+  Key Vault:      privatelink.vaultcore.azure.net
+  Web Apps:       privatelink.azurewebsites.net
+  Cosmos DB:      privatelink.documents.azure.com
+</pre>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> If Private Endpoint is set up but the app can't connect &rarr; it's almost always a <strong>DNS issue</strong>. The app is still resolving to the public IP. Fix: configure Private DNS Zone and link it to the VNet.
+</div>
+
+<h2>Service Endpoint Policies</h2>
+<pre>
+PROBLEM: Service Endpoints allow access to ALL instances of a service.
+         E.g., enabling Microsoft.Storage endpoint allows access to
+         ANY Azure Storage account (yours or anyone else's).
+
+SOLUTION: Service Endpoint Policies restrict to SPECIFIC resources.
+
+Example:
+  Service Endpoint Policy:
+    Service: Microsoft.Storage
+    Allow: ONLY storage account "mystorageaccount123"
+
+Limitation: Currently only available for Azure Storage.
+</pre>
+
+<h2>When to Use Which?</h2>
+<pre>
+DECISION TREE:
+
+"Need on-premises access to PaaS service?"
+  YES --> Private Endpoint (SE doesn't support on-prem)
+  NO  --> continue
+
+"Need cross-region access?"
+  YES --> Private Endpoint
+  NO  --> continue
+
+"Need data exfiltration protection?"
+  YES --> Private Endpoint (maps to specific resource)
+  NO  --> continue
+
+"Simple setup, same-region, Azure-only access?"
+  YES --> Service Endpoint (free, simple)
+
+"Need to expose YOUR service to other tenants privately?"
+  --> Private Link Service + Private Endpoint
+</pre>
+
+<div class="key-takeaways">
+<h2>Key Takeaways</h2>
+<ol>
+<li><strong>Service Endpoint</strong> = optimized route over backbone, service keeps public IP</li>
+<li><strong>Private Endpoint</strong> = service gets a private IP inside your VNet</li>
+<li>Private Endpoint supports on-prem access (via VPN/ER); Service Endpoint does NOT</li>
+<li>Private Endpoint = better data exfiltration protection (maps to specific resource)</li>
+<li>Private Endpoint requires <strong>Private DNS Zone</strong> configuration</li>
+<li>Service Endpoint is free; Private Endpoint has cost</li>
+<li><strong>Private Link Service</strong> lets you expose YOUR service via Private Endpoint to others</li>
+<li>Service Endpoint Policies restrict to specific resources (Storage only)</li>
+<li>Microsoft recommends <strong>Private Endpoint</strong> for security</li>
+<li>DNS misconfiguration is the #1 reason Private Endpoints "don't work"</li>
+</ol>
+</div>
+
+<a href="06-app-sql-network.html" class="next-link">Next: App Service &amp; SQL Network Security &rarr;</a>
+</div>
+</body>
+</html>

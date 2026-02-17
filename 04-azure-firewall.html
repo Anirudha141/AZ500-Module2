@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>04 - Azure Firewall | AZ-500 Module 2</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0d1b2a;color:#e0e0e0;line-height:1.7}.nav{position:sticky;top:0;background:rgba(13,27,42,0.95);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.08);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;z-index:100}.nav a{color:#00e676;text-decoration:none;font-size:0.9em;padding:6px 14px;border-radius:8px;transition:background 0.2s}.nav a:hover{background:rgba(0,230,118,0.1)}.nav .title{color:#fff;font-weight:600}.container{max-width:850px;margin:0 auto;padding:30px 20px 60px}h1{font-size:2em;margin-bottom:8px;background:linear-gradient(90deg,#00e676,#00b0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.tagline{color:#8e8ea0;font-size:1.1em;margin-bottom:35px;font-style:italic}h2{color:#00e676;font-size:1.4em;margin:35px 0 15px;padding-bottom:8px;border-bottom:1px solid rgba(0,230,118,0.2)}h3{color:#7ecba1;font-size:1.15em;margin:25px 0 12px}p{margin-bottom:14px;color:#ccc}pre{background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:18px;margin:15px 0;overflow-x:auto;font-family:'Cascadia Code','Fira Code','Consolas',monospace;font-size:0.85em;line-height:1.6;color:#b8d4e3}.exam-tip{background:rgba(255,193,7,0.08);border-left:4px solid #ffc107;border-radius:0 10px 10px 0;padding:15px 20px;margin:18px 0}.exam-tip strong{color:#ffc107}.warning{background:rgba(255,87,87,0.08);border-left:4px solid #ff5757;border-radius:0 10px 10px 0;padding:15px 20px;margin:18px 0}.warning strong{color:#ff5757}table{width:100%;border-collapse:collapse;margin:18px 0;background:rgba(0,0,0,0.2);border-radius:10px;overflow:hidden}th{background:rgba(0,230,118,0.12);color:#00e676;padding:12px 15px;text-align:left;font-size:0.9em;font-weight:600}td{padding:10px 15px;border-bottom:1px solid rgba(255,255,255,0.04);color:#bbb}tr:last-child td{border-bottom:none}.key-takeaways{background:rgba(76,175,80,0.08);border:1px solid rgba(76,175,80,0.2);border-radius:14px;padding:22px;margin:30px 0}.key-takeaways h2{color:#4caf50;border-bottom-color:rgba(76,175,80,0.2);margin-top:0}.key-takeaways ol{padding-left:22px;color:#bbb}.key-takeaways li{margin-bottom:8px}.next-link{display:inline-block;margin-top:20px;padding:12px 28px;background:linear-gradient(135deg,#00e676,#00b0ff);color:#fff;text-decoration:none;border-radius:10px;font-weight:600;transition:transform 0.2s,box-shadow 0.2s}.next-link:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,230,118,0.3)}ul{padding-left:22px;margin-bottom:14px}li{margin-bottom:6px;color:#bbb}strong{color:#e0e0e0}
+</style>
+</head>
+<body>
+<div class="nav">
+<a href="03-vwan-vpn-expressroute.html">&larr; Prev</a>
+<span class="title">04 / 10</span>
+<a href="05-private-access.html">Next &rarr;</a>
+</div>
+<div class="container">
+
+<h1>04 - Azure Firewall</h1>
+<p class="tagline">The Central Security Checkpoint for Your Entire Network</p>
+
+<h2>What is Azure Firewall?</h2>
+<pre>
+Azure Firewall = Cloud-native, managed, STATEFUL firewall.
+Operates at: L3, L4, AND L7 (IP, Port, AND FQDN/URL)
+
+It sits in a HUB VNet and inspects ALL traffic:
+  - East-West:  VNet to VNet (VM to VM)
+  - North-South: VNet to Internet / Internet to VNet
+  - Branch:      On-prem to Azure (via VPN/ER)
+
+                INTERNET
+                   |
+            [Azure Firewall]     <-- Central checkpoint
+              /    |     \
+        Spoke-1  Spoke-2  On-Prem (VPN)
+</pre>
+
+<h2>Azure Firewall SKUs</h2>
+<table>
+<tr><th>Feature</th><th>Basic</th><th>Standard</th><th>Premium</th></tr>
+<tr><td><strong>Cost</strong></td><td>$</td><td>$$</td><td>$$$</td></tr>
+<tr><td>Network rules (L3/L4)</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Application rules (FQDN)</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>NAT rules (DNAT)</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Threat intelligence</td><td>Alert only</td><td>Alert &amp; Deny</td><td>Alert &amp; Deny</td></tr>
+<tr><td><strong>TLS inspection</strong></td><td>No</td><td>No</td><td style="color:#00e676"><strong>Yes</strong></td></tr>
+<tr><td><strong>IDPS</strong> (Intrusion Detection)</td><td>No</td><td>No</td><td style="color:#00e676"><strong>Yes</strong></td></tr>
+<tr><td><strong>URL filtering</strong></td><td>No</td><td>FQDN only</td><td style="color:#00e676"><strong>Full URL path</strong></td></tr>
+<tr><td><strong>Web Categories</strong></td><td>No</td><td>FQDN-based</td><td style="color:#00e676"><strong>Full URL-based</strong></td></tr>
+<tr><td>Max throughput</td><td>250 Mbps</td><td>30 Gbps</td><td>100 Gbps</td></tr>
+<tr><td>Best for</td><td>SMB, low traffic</td><td>Most enterprises</td><td>Regulated industries</td></tr>
+</table>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> If the question mentions <strong>TLS inspection, IDPS, or URL filtering</strong> &rarr; answer is <strong>Azure Firewall Premium</strong>. Standard cannot do these.
+</div>
+
+<h2>Three Types of Rules</h2>
+<pre>
+RULE PROCESSING ORDER (evaluated in this sequence):
+
+1. NAT RULES (DNAT)     -- Inbound traffic translation
+2. NETWORK RULES        -- L3/L4 filtering (IP + Port)
+3. APPLICATION RULES    -- L7 filtering (FQDN + URL)
+
+If a NETWORK rule allows traffic, APPLICATION rules are NOT evaluated.
+(Network rules take precedence over application rules for the same traffic.)
+</pre>
+
+<h3>1. NAT Rules (DNAT)</h3>
+<pre>
+PURPOSE: Translate inbound traffic from public IP to private IP.
+
+Example: Allow internet users to reach a web server
+
+Rule: DNAT
+  Source: Internet (any)
+  Destination: Firewall public IP:443
+  Translated to: 10.0.1.10:443 (internal web server)
+
+Result: Internet user hits firewall's public IP,
+        firewall forwards to internal server.
+
+Note: An implicit network rule to ALLOW the translated traffic
+      is automatically added. You don't need a separate network rule.
+</pre>
+
+<h3>2. Network Rules (L3/L4)</h3>
+<pre>
+PURPOSE: Allow/deny traffic based on IP, Port, Protocol.
+
+Example rules:
+  Allow TCP 1433 from 10.0.1.0/24 to 10.0.2.0/24   (App to DB)
+  Allow UDP 53 from Any to 168.63.129.16             (DNS)
+  Allow TCP 443 from 10.0.0.0/16 to ServiceTag:Storage (to Azure Storage)
+
+Supports: IP addresses, IP ranges, Service Tags, FQDN (DNS-resolved)
+</pre>
+
+<h3>3. Application Rules (L7)</h3>
+<pre>
+PURPOSE: Allow/deny traffic based on FQDN or URL.
+
+Example rules:
+  Allow HTTPS to *.microsoft.com                  (all Microsoft sites)
+  Allow HTTPS to github.com, stackoverflow.com    (dev tools)
+  Allow HTTP to windowsupdate.com                 (Windows Updates)
+  Deny HTTPS to *                                 (block everything else)
+
+Application rules can also use FQDN TAGS:
+  "WindowsUpdate"     --> All Windows Update FQDNs
+  "AzureBackup"       --> All Azure Backup FQDNs
+  "AppServiceEnvironment" --> All ASE dependencies
+
+Application rules ALWAYS use SNAT (Source NAT).
+Traffic appears to come FROM the firewall's private IP.
+</pre>
+
+<h2>Azure Firewall Manager</h2>
+<pre>
+Firewall Manager = Central management for multiple firewalls.
+
+What it manages:
+- Azure Firewall instances (Hub VNets + Secured Virtual Hubs)
+- Firewall policies (reusable, hierarchical)
+- Routing for Secured Virtual Hubs
+- Third-party SECaaS providers
+
+FIREWALL POLICIES (replacing classic rules):
+- Reusable across multiple firewalls
+- HIERARCHICAL: Parent policy --> Child policy (inherits rules)
+  Example:
+    Parent: "Global-Policy" (block known bad IPs)
+      Child: "EU-Policy" (adds EU-specific rules, inherits parent)
+      Child: "US-Policy" (adds US-specific rules, inherits parent)
+
+- Changes to parent automatically flow to children
+- Child CANNOT override parent DENY rules
+</pre>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> Firewall policies are the RECOMMENDED way to manage rules (not classic rules). They support hierarchy and can be shared across firewalls.
+</div>
+
+<h2>Threat Intelligence</h2>
+<pre>
+Azure Firewall can block traffic from/to known malicious IPs and FQDNs.
+
+Modes:
+  - OFF: No threat intelligence
+  - ALERT ONLY: Log but don't block (good for testing)
+  - ALERT AND DENY: Log AND block (recommended for production)
+
+Source: Microsoft Threat Intelligence feed (auto-updated)
+Includes: Known botnets, C2 servers, malicious IPs, phishing domains
+</pre>
+
+<h2>SNAT and DNAT</h2>
+<pre>
+SNAT (Source NAT) - Outbound:
+  All outbound traffic has its source IP changed to the firewall's IP
+  The destination sees traffic coming FROM the firewall, not the VM
+  Happens automatically for application rules
+  For network rules: SNAT if destination is outside the firewall's private range
+
+DNAT (Destination NAT) - Inbound:
+  Internet traffic hitting the firewall's PUBLIC IP
+  Gets translated to a PRIVATE IP of an internal resource
+  Used for: Publishing internal services to the internet
+
+SNAT Private Ranges:
+  By default, Azure Firewall does NOT SNAT traffic to RFC 1918 ranges
+  (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16)
+  This means VNet-to-VNet traffic preserves the original source IP
+  You can customize these ranges in firewall settings
+</pre>
+
+<h2>TLS Inspection (Premium Only)</h2>
+<pre>
+PROBLEM: 90%+ of internet traffic is HTTPS (encrypted).
+         The firewall can't see what's inside encrypted traffic!
+
+SOLUTION: TLS Inspection (SSL termination + re-encryption)
+
+How it works:
+1. Client sends HTTPS request
+2. Firewall terminates the TLS connection (decrypts)
+3. Firewall inspects the decrypted content (IDPS, URL filtering)
+4. Firewall re-encrypts and sends to the destination
+5. Response comes back, firewall decrypts, inspects, re-encrypts
+
+Requirements:
+- Azure Firewall PREMIUM SKU
+- Intermediate CA certificate (stored in Key Vault)
+- Certificate must be trusted by clients (deploy root CA to devices)
+
+Supports: Outbound, East-West, and Inbound (with DNAT) inspection
+</pre>
+
+<h2>IDPS (Intrusion Detection &amp; Prevention - Premium Only)</h2>
+<pre>
+IDPS monitors network traffic for malicious activity:
+
+MODES:
+  - Alert: Detect and log (don't block)
+  - Alert and Deny: Detect, log, AND block
+
+WHAT IT DETECTS:
+  - Known exploits and vulnerabilities
+  - Command and control (C2) communication
+  - Malware signatures
+  - Protocol anomalies
+
+SIGNATURE RULES: 67,000+ signatures, updated automatically
+Can create BYPASS rules for false positives
+Private IP ranges: Defines which IPs are "internal" for IDPS
+</pre>
+
+<h2>DNS Settings</h2>
+<pre>
+Azure Firewall can act as a DNS PROXY:
+
+WHY? Application rules use FQDNs. The firewall needs to resolve them.
+
+DNS Proxy enabled:
+  - VMs point their DNS to the firewall's private IP
+  - Firewall forwards DNS queries to configured upstream DNS
+  - Firewall caches responses
+  - Enables FQDN filtering in NETWORK rules (not just app rules)
+
+Custom DNS:
+  - By default: Azure DNS
+  - You can configure custom DNS servers (e.g., on-prem DNS)
+</pre>
+
+<div class="key-takeaways">
+<h2>Key Takeaways</h2>
+<ol>
+<li>Azure Firewall = managed, stateful, L3/L4/L7, sits in hub VNet</li>
+<li>Rule processing: <strong>NAT &rarr; Network &rarr; Application</strong> (in that order)</li>
+<li>Network rules take precedence over application rules for same traffic</li>
+<li>Three SKUs: Basic (low traffic), <strong>Standard</strong> (most orgs), <strong>Premium</strong> (TLS/IDPS/URL)</li>
+<li>TLS inspection, IDPS, full URL filtering = <strong>Premium only</strong></li>
+<li>Threat intelligence: Alert &amp; Deny blocks known malicious IPs/FQDNs</li>
+<li><strong>Firewall Manager</strong> for centralized, hierarchical policy management</li>
+<li>Firewall policies support parent-child inheritance</li>
+<li>DNAT = inbound NAT (publish internal services) | SNAT = outbound NAT (hide source)</li>
+<li>DNS Proxy enables FQDN filtering in network rules</li>
+</ol>
+</div>
+
+<a href="05-private-access.html" class="next-link">Next: Private Access (Service Endpoints &amp; Private Link) &rarr;</a>
+</div>
+</body>
+</html>

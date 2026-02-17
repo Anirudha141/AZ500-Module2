@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>06 - App Service & SQL Network Security | AZ-500 Module 2</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0d1b2a;color:#e0e0e0;line-height:1.7}.nav{position:sticky;top:0;background:rgba(13,27,42,0.95);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.08);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;z-index:100}.nav a{color:#00e676;text-decoration:none;font-size:0.9em;padding:6px 14px;border-radius:8px;transition:background 0.2s}.nav a:hover{background:rgba(0,230,118,0.1)}.nav .title{color:#fff;font-weight:600}.container{max-width:850px;margin:0 auto;padding:30px 20px 60px}h1{font-size:2em;margin-bottom:8px;background:linear-gradient(90deg,#00e676,#00b0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.tagline{color:#8e8ea0;font-size:1.1em;margin-bottom:35px;font-style:italic}h2{color:#00e676;font-size:1.4em;margin:35px 0 15px;padding-bottom:8px;border-bottom:1px solid rgba(0,230,118,0.2)}h3{color:#7ecba1;font-size:1.15em;margin:25px 0 12px}p{margin-bottom:14px;color:#ccc}pre{background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:18px;margin:15px 0;overflow-x:auto;font-family:'Cascadia Code','Fira Code','Consolas',monospace;font-size:0.85em;line-height:1.6;color:#b8d4e3}.exam-tip{background:rgba(255,193,7,0.08);border-left:4px solid #ffc107;border-radius:0 10px 10px 0;padding:15px 20px;margin:18px 0}.exam-tip strong{color:#ffc107}.warning{background:rgba(255,87,87,0.08);border-left:4px solid #ff5757;border-radius:0 10px 10px 0;padding:15px 20px;margin:18px 0}.warning strong{color:#ff5757}table{width:100%;border-collapse:collapse;margin:18px 0;background:rgba(0,0,0,0.2);border-radius:10px;overflow:hidden}th{background:rgba(0,230,118,0.12);color:#00e676;padding:12px 15px;text-align:left;font-size:0.9em;font-weight:600}td{padding:10px 15px;border-bottom:1px solid rgba(255,255,255,0.04);color:#bbb}tr:last-child td{border-bottom:none}.key-takeaways{background:rgba(76,175,80,0.08);border:1px solid rgba(76,175,80,0.2);border-radius:14px;padding:22px;margin:30px 0}.key-takeaways h2{color:#4caf50;border-bottom-color:rgba(76,175,80,0.2);margin-top:0}.key-takeaways ol{padding-left:22px;color:#bbb}.key-takeaways li{margin-bottom:8px}.next-link{display:inline-block;margin-top:20px;padding:12px 28px;background:linear-gradient(135deg,#00e676,#00b0ff);color:#fff;text-decoration:none;border-radius:10px;font-weight:600;transition:transform 0.2s,box-shadow 0.2s}.next-link:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,230,118,0.3)}ul{padding-left:22px;margin-bottom:14px}li{margin-bottom:6px;color:#bbb}strong{color:#e0e0e0}.golden{background:rgba(255,215,0,0.08);border:2px solid rgba(255,215,0,0.3);border-radius:14px;padding:20px;margin:20px 0;text-align:center}.golden h3{color:#ffd700;margin-bottom:10px}.golden p{color:#ddd;font-size:1.05em}
+</style>
+</head>
+<body>
+<div class="nav">
+<a href="05-private-access.html">&larr; Prev</a>
+<span class="title">06 / 10</span>
+<a href="07-public-access.html">Next &rarr;</a>
+</div>
+<div class="container">
+
+<h1>06 - App Service &amp; SQL Network Security</h1>
+<p class="tagline">Locking Down Your Web Apps and Databases at the Network Level</p>
+
+<h2>App Service Networking Overview</h2>
+<pre>
+App Service is a MULTI-TENANT PaaS service by default.
+Your web app shares infrastructure with other customers.
+
+This means:
+  - Your app has a PUBLIC endpoint: myapp.azurewebsites.net
+  - It shares OUTBOUND IPs with other apps on the same stamp
+  - You need to control WHO can reach your app (inbound)
+  - You need to control WHERE your app can connect (outbound)
+
+TWO DIRECTIONS TO SECURE:
+  INBOUND:  Who can reach your web app?
+  OUTBOUND: Where can your web app connect to?
+</pre>
+
+<h2>Inbound Security - Access Restrictions</h2>
+<pre>
+ACCESS RESTRICTIONS = IP-based firewall for App Service
+
+HOW IT WORKS:
+  - A priority-ordered allow/deny list
+  - Evaluated from lowest priority number (highest priority) first
+  - Default rule: Allow All (or Deny All if you add rules)
+
+RULE TYPES:
+  1. IP Address Rule:
+     Allow/Deny from specific IP or CIDR range
+     Example: Allow 203.0.113.0/24 (your office IP)
+
+  2. Service Tag Rule:
+     Allow/Deny from Azure service tags
+     Example: Allow "AzureFrontDoor.Backend" (only Front Door)
+
+  3. VNet Rule (Service Endpoint):
+     Allow from a specific VNet/Subnet
+     Requires: Microsoft.Web service endpoint on the subnet
+
+ADVANCED ENDPOINT:
+  - Main site: myapp.azurewebsites.net
+  - SCM/Kudu site: myapp.scm.azurewebsites.net (deployment)
+  - You can set DIFFERENT restrictions for main vs SCM!
+  - Best practice: Lock down SCM separately (only devops IPs)
+</pre>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> Access Restrictions work for the <strong>main site AND SCM site independently</strong>. If the question says "restrict deployment access" &rarr; configure SCM site access restrictions.
+</div>
+
+<h2>Inbound Security - Private Endpoint</h2>
+<pre>
+For MAXIMUM inbound security, use a Private Endpoint:
+
+  Internet users --> X BLOCKED (public endpoint disabled)
+  VNet users -----> Private Endpoint (10.0.1.10) --> App Service
+
+SETUP:
+  1. Create Private Endpoint for the App Service
+  2. Private IP assigned in your VNet
+  3. Configure Private DNS Zone (privatelink.azurewebsites.net)
+  4. Disable public access on the App Service
+
+RESULT:
+  - App is ONLY accessible via private IP
+  - On-prem users reach it via VPN/ExpressRoute
+  - No internet exposure at all!
+
+NOTE: Private Endpoint controls INBOUND only.
+      You still need VNet Integration for OUTBOUND.
+</pre>
+
+<h2>Outbound Security - VNet Integration</h2>
+<pre>
+PROBLEM: Your App Service needs to reach a database in a VNet,
+         or access a Private Endpoint-protected resource.
+         By default, App Service outbound goes over the internet.
+
+SOLUTION: REGIONAL VNet INTEGRATION
+
+HOW IT WORKS:
+  App Service --> Delegated Subnet (in your VNet) --> VNet resources
+
+SETUP:
+  1. Create a DEDICATED subnet for App Service integration
+     (subnet must be delegated to Microsoft.Web/serverFarms)
+  2. Enable VNet Integration on the App Service
+  3. App Service outbound traffic now goes through your VNet
+
+WHAT YOU GET:
+  - App can reach Private Endpoints in the VNet
+  - App can reach resources in peered VNets
+  - App can reach on-prem via VPN/ExpressRoute
+  - Outbound traffic subject to NSG rules on the integration subnet
+  - Can use UDRs to route traffic through a firewall
+
+IMPORTANT SETTING: "Route All" (vnetRouteAllEnabled)
+  - OFF (default): Only RFC 1918 traffic goes through VNet
+  - ON: ALL outbound traffic goes through VNet (including internet!)
+
+  Use "Route All = ON" when you want to force ALL traffic through
+  a firewall or when you need NSGs to control internet-bound traffic.
+</pre>
+
+<div class="warning">
+<strong>CRITICAL:</strong> VNet Integration requires a <strong>dedicated empty subnet</strong> delegated to Microsoft.Web/serverFarms. Don't put VMs or other resources in this subnet!
+</div>
+
+<h2>App Service Environment (ASE)</h2>
+<pre>
+ASE = App Service deployed INTO your VNet (single-tenant!)
+
+INSTEAD OF:
+  Multi-tenant App Service (shared with others, public endpoint)
+
+YOU GET:
+  ASE deployed INSIDE your VNet with its own subnet
+  - Completely isolated, single-tenant environment
+  - Internal Load Balancer (ILB) ASE: NO public endpoint at all!
+  - External ASE: Has a public endpoint
+
+ASE v3 (current version):
+  - Deployed into a /24 subnet (dedicated)
+  - Can have both Internal and External access
+  - Supports Availability Zones
+  - No stamp fee for empty ASE (pay per plan)
+
+WHEN TO USE ASE vs REGULAR APP SERVICE:
+  Regular + VNet Integration: Good for most cases
+  ASE: When you need FULL network isolation (regulated industries)
+       When compliance requires single-tenant hosting
+       When you need direct VNet placement
+</pre>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> If the question says "fully isolated," "single-tenant," or "deploy App Service inside a VNet" &rarr; answer is <strong>App Service Environment (ASE)</strong>. If it just says "connect App Service to VNet resources" &rarr; <strong>VNet Integration</strong>.
+</div>
+
+<h2>Azure SQL Database - Network Security</h2>
+<pre>
+Azure SQL Database also has a PUBLIC endpoint by default:
+  myserver.database.windows.net --> public IP (40.x.x.x)
+
+THREE LAYERS OF NETWORK SECURITY:
+
+1. SERVER-LEVEL IP FIREWALL RULES
+   - Allow specific IP addresses or ranges
+   - "Allow Azure services" toggle (allows all Azure IPs!)
+   - Default: DENY ALL (must add rules to connect)
+
+2. VIRTUAL NETWORK RULES (Service Endpoints)
+   - Allow traffic from specific VNet/Subnet
+   - Requires Microsoft.Sql service endpoint on the subnet
+
+3. PRIVATE ENDPOINT
+   - Assign a private IP to SQL server in your VNet
+   - Most secure option
+   - Disable public access completely
+</pre>
+
+<h3>SQL Firewall Rules - The Two Levels</h3>
+<pre>
+SERVER-LEVEL FIREWALL RULES:
+  - Apply to ALL databases on the server
+  - Managed via: Portal, T-SQL, PowerShell, REST API
+  - Range: Start IP to End IP
+  - Special: 0.0.0.0 to 0.0.0.0 = "Allow Azure services"
+
+DATABASE-LEVEL FIREWALL RULES:
+  - Apply to a SPECIFIC database only
+  - Managed via: T-SQL only (sp_set_database_firewall_rule)
+  - More granular than server-level
+
+PROCESSING ORDER:
+  1. Is the connection from an allowed IP? (server-level rules)
+  2. No? Is there a database-level rule? (database-level rules)
+  3. No? Is there a VNet rule? (VNet service endpoint rules)
+  4. No? CONNECTION DENIED
+</pre>
+
+<div class="warning">
+<strong>CRITICAL:</strong> "Allow Azure services and resources to access this server" = allows traffic from ANY Azure IP (including other customers' VMs!). This is convenient but <strong>NOT secure</strong>. Disable this for production and use VNet rules or Private Endpoints instead.
+</div>
+
+<h2>Azure SQL - Private Endpoint Setup</h2>
+<pre>
+MOST SECURE WAY TO ACCESS SQL:
+
+1. Create Private Endpoint for SQL Server
+   - Select resource type: Microsoft.Sql/servers
+   - Sub-resource: sqlServer
+   - Assign to your VNet/Subnet
+
+2. Configure Private DNS Zone
+   - Zone: privatelink.database.windows.net
+   - Link to your VNet
+   - DNS record: myserver --> 10.0.2.20 (private IP)
+
+3. Disable Public Access
+   - SQL Server --> Networking --> Public access: Disabled
+
+4. Result:
+   App (with VNet Integration) --> Private Endpoint --> SQL Database
+   All traffic stays on private network!
+
+FULL ARCHITECTURE:
+  Internet users --> App Service (Private Endpoint for inbound)
+  App Service --> VNet Integration (outbound to VNet)
+  VNet --> Private Endpoint --> Azure SQL Database
+
+  Everything is private! No public internet exposure!
+</pre>
+
+<div class="golden">
+<h3>THE GOLD STANDARD ARCHITECTURE</h3>
+<p>App Service (Private Endpoint inbound) + VNet Integration (outbound) + SQL Private Endpoint = <strong>fully private, zero public exposure</strong></p>
+</div>
+
+<h2>Azure SQL Managed Instance (SQL MI)</h2>
+<pre>
+SQL MI = SQL Server deployed INSIDE your VNet natively!
+
+Unlike Azure SQL Database (which needs Private Endpoint for VNet):
+  SQL MI is ALREADY in your VNet from the start.
+
+DEPLOYMENT:
+  - Requires a DEDICATED subnet (minimum /27, recommended /26)
+  - Subnet is delegated to Microsoft.Sql/managedInstances
+  - Gets a private IP address in your VNet
+  - NSG rules on the subnet control access
+
+NETWORK REQUIREMENTS:
+  - Dedicated subnet with NSG
+  - Route table (auto-managed or custom)
+  - No other resources in the MI subnet
+  - Service-aided subnet configuration (Azure manages some routes/rules)
+
+ACCESS:
+  - Private endpoint within VNet (default)
+  - Can enable PUBLIC endpoint (disabled by default)
+  - On-prem access via VPN/ExpressRoute (already has private IP)
+</pre>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> SQL MI is <strong>natively in the VNet</strong> (no Private Endpoint needed for private access). Azure SQL Database needs Private Endpoint to be in the VNet. If the question mentions "VNet-native SQL deployment" &rarr; SQL Managed Instance.
+</div>
+
+<h2>Azure Storage - Network Security</h2>
+<pre>
+Azure Storage has similar network controls:
+
+1. STORAGE FIREWALL (IP rules)
+   - Allow specific IPs/ranges
+   - Default: Allow from all networks
+   - Change to: Allow from selected networks
+
+2. VIRTUAL NETWORK RULES
+   - Allow from specific VNet/Subnet
+   - Requires Microsoft.Storage service endpoint
+
+3. PRIVATE ENDPOINT
+   - Private IP for each sub-resource:
+     * Blob:  privatelink.blob.core.windows.net
+     * File:  privatelink.file.core.windows.net
+     * Table: privatelink.table.core.windows.net
+     * Queue: privatelink.queue.core.windows.net
+   - Each needs its own Private Endpoint!
+
+4. RESOURCE INSTANCE RULES
+   - Allow specific Azure resource instances
+   - Based on managed identity of the resource
+   - Example: Allow "this specific App Service" to access storage
+
+BEST PRACTICE COMBINATION:
+  - Set "Default action: Deny"
+  - Add VNet rules for Azure resources
+  - Add IP rules for admin access
+  - Use Private Endpoints for maximum security
+  - Use Managed Identity for authentication (not keys!)
+</pre>
+
+<h2>Key Vault - Network Security</h2>
+<pre>
+Key Vault follows the same pattern:
+
+1. FIREWALL: Allow specific IPs
+2. VNET RULES: Allow from specific subnets (service endpoint)
+3. PRIVATE ENDPOINT: privatelink.vaultcore.azure.net
+4. TRUSTED SERVICES: Some Azure services bypass the firewall
+
+TRUSTED SERVICES (bypass firewall automatically):
+  - Azure Resource Manager (for deployments)
+  - Azure Disk Encryption
+  - Azure SQL (for TDE)
+  - Azure Storage (for customer-managed keys)
+  - Azure Backup
+  - Exchange Online, SharePoint Online
+
+IMPORTANT: Even with firewall enabled, trusted services
+can still access Key Vault if "Allow trusted services" is ON.
+</pre>
+
+<div class="exam-tip">
+<strong>EXAM TIP:</strong> If Key Vault has a firewall but Azure SQL needs TDE keys &rarr; it works because SQL is a <strong>trusted service</strong>. You don't need to add a VNet rule for trusted services.
+</div>
+
+<div class="key-takeaways">
+<h2>Key Takeaways</h2>
+<ol>
+<li>App Service <strong>Access Restrictions</strong> = IP-based firewall (supports IP, Service Tag, VNet rules)</li>
+<li>App Service <strong>Private Endpoint</strong> = inbound private access only</li>
+<li><strong>VNet Integration</strong> = outbound connectivity from App Service to VNet resources</li>
+<li>VNet Integration needs a <strong>dedicated delegated subnet</strong></li>
+<li>"Route All" setting controls whether internet traffic also goes through VNet</li>
+<li><strong>ASE</strong> = single-tenant, fully isolated App Service IN your VNet</li>
+<li>Azure SQL has server-level and database-level firewall rules</li>
+<li>"Allow Azure services" on SQL is <strong>NOT secure</strong> (allows any Azure IP)</li>
+<li><strong>SQL Managed Instance</strong> is natively in VNet (no Private Endpoint needed)</li>
+<li>Gold standard: Private Endpoint (inbound) + VNet Integration (outbound) + SQL Private Endpoint</li>
+</ol>
+</div>
+
+<a href="07-public-access.html" class="next-link">Next: Public Access &amp; Web Protection &rarr;</a>
+</div>
+</body>
+</html>
